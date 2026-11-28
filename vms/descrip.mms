@@ -11,7 +11,7 @@
 #	the distributed version of "awkgram.c" has its modification date later
 #	than the date of "awkgram.y", so that MMS won't try to build that
 #	target.  If you use bison and it is already defined system-wide,
-#	you will need to edit  PARSERINIT definition.
+#	you will need to edit the PARSERINIT definition.
 #	Currenty not being built or tested with yacc or bison and relying
 #	on the gawk pre-built files.
 #
