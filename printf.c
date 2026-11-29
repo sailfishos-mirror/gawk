@@ -926,7 +926,7 @@ format_integer_digits(NODE *arg, struct flags *flags, bool *used_float)
 		chbuf = (flags->format == 'X' ? Uchbuf : lchbuf);
 
 		// check for out of range
-		if (tmpval <= INTMAX_MIN || tmpval >= UINTMAX_MAX) {
+		if (tmpval <= (double)INTMAX_MIN || tmpval >= (double)UINTMAX_MAX) {
 			flags->format = 'g';
 			free((void *) buf);
 			*used_float = true;

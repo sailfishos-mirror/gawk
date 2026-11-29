@@ -225,7 +225,7 @@ BEGIN {
 static awk_value_t *
 try_modify_environ(int nargs, awk_value_t *result, struct awk_ext_func *unused)
 {
-	awk_value_t value, index, newvalue;
+	awk_value_t value, index, newvalue = {0};
 	awk_flat_array_t *flat_array;
 	awk_array_t environ_array;
 	size_t count;

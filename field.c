@@ -1216,6 +1216,7 @@ do_split(int nargs)
 		 */
 		fs = sep->re_exp;
 
+		parseit = def_parse_field;
 		if (fs->stlen == 0) {
 			static bool warned = false;
 
