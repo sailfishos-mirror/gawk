@@ -25,7 +25,7 @@
 ## process this file with automake to produce Makefile.in
 
 info_TEXINFOS = gawk.texi gawkinet.texi gawkworkflow.texi pm-gawk.texi \
-		gawknotes.texi
+		gawknotes.texi gawkext.texi
 
 man_MANS = gawk.1 gawkbug.1 pm-gawk.1
 
@@ -43,6 +43,7 @@ txt_images = $(png_images:%.png=%.txt) gawk_statist.txt
 EXTRA_DIST = ChangeLog ChangeLog.0 ChangeLog.1 \
 	README.card ad.block setter.outline \
 	awkcard.in awkforai.txt texinfo.tex cardfonts \
+	gawkextlib.texi \
 	$(fig_images) $(txt_images) $(eps_images) $(pdf_images) \
 	$(html_images) $(jpg_images) $(svg_images) \
 	it \
@@ -55,7 +56,7 @@ EXTRA_DIST = ChangeLog ChangeLog.0 ChangeLog.1 \
 	bc_notes
 
 # Get rid of generated files when cleaning
-CLEANFILES = *.ps *.html *.dvi *~ awkcard.nc awkcard.tr gawk.pdf gawkinet.pdf gawkworkflow.pdf awkcard.pdf gawk.1.pdf gawkbug.1.pdf pm-gawk.1.pdf pm-gawk.pdf notes.pdf
+CLEANFILES = *.ps *.html *.dvi *~ awkcard.nc awkcard.tr gawk.pdf gawkinet.pdf gawkworkflow.pdf awkcard.pdf gawk.1.pdf gawkbug.1.pdf pm-gawk.1.pdf pm-gawk.pdf notes.pdf gawkext.pdf
 
 MAKEINFO = @MAKEINFO@ -c CHECK_NORMAL_MENU_STRUCTURE=1 --no-split --force
 
@@ -78,9 +79,9 @@ AWKCARD = awkcard.ps
 # to ensure that awkcard.tr is processed by tbl.
 #AWKCARD = awkcard.nc
 
-postscript: gawk.ps gawkinet.ps gawkworkflow.ps pm-gawk.ps gawk.1.ps gawkbug.1.ps pm-gawk.1.ps $(AWKCARD)
+postscript: gawk.ps gawkinet.ps gawkworkflow.ps gawkext.ps pm-gawk.ps gawk.1.ps gawkbug.1.ps pm-gawk.1.ps $(AWKCARD)
 
-pdf-local: postscript gawk.pdf gawkinet.pdf awkcard.pdf gawk.1.pdf gawkbug.1.pdf pm-gawk.1.pdf pm-gawk.pdf
+pdf-local: postscript gawk.pdf gawkinet.pdf gawkext.pdf awkcard.pdf gawk.1.pdf gawkbug.1.pdf pm-gawk.1.pdf pm-gawk.pdf
 
 gawk.ps: gawk.dvi
 	TEXINPUTS=$(srcdir): dvips -o gawk.ps gawk.dvi
@@ -90,6 +91,9 @@ gawkinet.ps: gawkinet.dvi
 
 gawkworkflow.ps: gawkworkflow.dvi
 	TEXINPUTS=$(srcdir): dvips -o gawkworkflow.ps gawkworkflow.dvi
+
+gawkext.ps: gawkext.dvi
+	TEXINPUTS=$(srcdir): dvips -o gawkext.ps gawkext.dvi
 
 notes.ps: notes.dvi
 	TEXINPUTS=$(srcdir): dvips -o notes.ps notes.dvi
@@ -127,11 +131,11 @@ awkcard.nc: $(CARDFILES)
 awkcard.pdf: awkcard.ps
 	ps2pdf awkcard.ps awkcard.pdf
 
-spell: spellmanual spellnotes spellworkflow spellmanpage spellinet
+spell: spellmanual spellnotes spellworkflow spellmanpage spellinet spellext
 
 spellmanual:
 	@echo ==== gawk.texi ====;
-	export LC_ALL=C ; spell "$(srcdir)"/gawk.texi | \
+	export LC_ALL=C ; spell "$(srcdir)"/gawk.texi "$(srcdir)"/gawkextlib.texi | \
 	sort -u | comm -23 - "$(srcdir)"/wordlist
 
 spellnotes:
@@ -143,6 +147,11 @@ spellworkflow:
 	@echo ==== gawkworkflow.texi ====
 	export LC_ALL=C ; spell "$(srcdir)"/gawkworkflow.texi | \
 	sort -u | comm -23 - "$(srcdir)"/wordlist2
+
+spellext:
+	@echo ==== gawkext.texi ====
+	export LC_ALL=C ; spell "$(srcdir)"/gawkext.texi "$(srcdir)"/gawkextlib.texi | \
+	sort -u | comm -23 - "$(srcdir)"/wordlist8
 
 spellmanpage: spellgawkmanpage spellgawkbugmanpage spellpmgawkmanpage
 

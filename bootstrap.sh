@@ -35,9 +35,10 @@ touch test/Maketests
 find . -name Makefile.in -print | xargs touch
 touch pc/Makefile.tst
 sleep 1
-for i in gawkinet.texi gawk.texi gawkworkflow.texi gawknotes.texi pm-gawk.texi
+TEXILIST="gawkinet gawk gawkworkflow gawknotes pm-gawk gawkext"
+for i in $TEXILIST
 do
-	touch doc/${i%.texi}.info	# file may not be there, can't use *.info
+	touch doc/${i}.info	# file may not be there, can't use *.info
 done
 touch po/*.gmo
 touch po/stamp-po

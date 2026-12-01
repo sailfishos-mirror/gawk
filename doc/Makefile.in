@@ -176,18 +176,19 @@ am__v_texidevnull_0 = > /dev/null
 am__v_texidevnull_1 = 
 INFO_DEPS = $(srcdir)/gawk.info $(srcdir)/gawkinet.info \
 	$(srcdir)/gawkworkflow.info $(srcdir)/pm-gawk.info \
-	$(srcdir)/gawknotes.info
+	$(srcdir)/gawknotes.info $(srcdir)/gawkext.info
 TEXINFO_TEX = $(top_srcdir)/build-aux/texinfo.tex
 am__TEXINFO_TEX_DIR = $(top_srcdir)/build-aux
 DVIS = gawk.dvi gawkinet.dvi gawkworkflow.dvi pm-gawk.dvi \
-	gawknotes.dvi
+	gawknotes.dvi gawkext.dvi
 PDFS = gawk.pdf gawkinet.pdf gawkworkflow.pdf pm-gawk.pdf \
-	gawknotes.pdf
-PSS = gawk.ps gawkinet.ps gawkworkflow.ps pm-gawk.ps gawknotes.ps
+	gawknotes.pdf gawkext.pdf
+PSS = gawk.ps gawkinet.ps gawkworkflow.ps pm-gawk.ps gawknotes.ps \
+	gawkext.ps
 HTMLS = gawk.html gawkinet.html gawkworkflow.html pm-gawk.html \
-	gawknotes.html
+	gawknotes.html gawkext.html
 TEXINFOS = gawk.texi gawkinet.texi gawkworkflow.texi pm-gawk.texi \
-	gawknotes.texi
+	gawknotes.texi gawkext.texi
 TEXI2DVI = texi2dvi
 TEXI2PDF = $(TEXI2DVI) --pdf --batch
 MAKEINFOHTML = $(MAKEINFO) --html
@@ -366,7 +367,7 @@ top_build_prefix = @top_build_prefix@
 top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
 info_TEXINFOS = gawk.texi gawkinet.texi gawkworkflow.texi pm-gawk.texi \
-		gawknotes.texi
+		gawknotes.texi gawkext.texi
 
 man_MANS = gawk.1 gawkbug.1 pm-gawk.1
 png_images = gawk_api-figure1.png gawk_api-figure2.png gawk_api-figure3.png \
@@ -382,6 +383,7 @@ txt_images = $(png_images:%.png=%.txt) gawk_statist.txt
 EXTRA_DIST = ChangeLog ChangeLog.0 ChangeLog.1 \
 	README.card ad.block setter.outline \
 	awkcard.in awkforai.txt texinfo.tex cardfonts \
+	gawkextlib.texi \
 	$(fig_images) $(txt_images) $(eps_images) $(pdf_images) \
 	$(html_images) $(jpg_images) $(svg_images) \
 	it \
@@ -395,7 +397,7 @@ EXTRA_DIST = ChangeLog ChangeLog.0 ChangeLog.1 \
 
 
 # Get rid of generated files when cleaning
-CLEANFILES = *.ps *.html *.dvi *~ awkcard.nc awkcard.tr gawk.pdf gawkinet.pdf gawkworkflow.pdf awkcard.pdf gawk.1.pdf gawkbug.1.pdf pm-gawk.1.pdf pm-gawk.pdf notes.pdf
+CLEANFILES = *.ps *.html *.dvi *~ awkcard.nc awkcard.tr gawk.pdf gawkinet.pdf gawkworkflow.pdf awkcard.pdf gawk.1.pdf gawkbug.1.pdf pm-gawk.1.pdf pm-gawk.pdf notes.pdf gawkext.pdf
 TROFF = groff -t -Tps -U
 SEDME = sed -e "s/^level0 restore/level0 restore flashme 100 72 moveto (Copyright `date '+%m-%d-%y %T'`, FSF, Inc. (all)) show/" \
 		-e "s/^\/level0 save def/\/level0 save def 30 -48 translate/"
@@ -509,6 +511,10 @@ $(srcdir)/gawknotes.info: gawknotes.texi
 gawknotes.dvi: gawknotes.texi 
 gawknotes.pdf: gawknotes.texi 
 gawknotes.html: gawknotes.texi 
+$(srcdir)/gawkext.info: gawkext.texi 
+gawkext.dvi: gawkext.texi 
+gawkext.pdf: gawkext.texi 
+gawkext.html: gawkext.texi 
 .dvi.ps:
 	$(AM_V_DVIPS)TEXINPUTS="$(am__TEXINFO_TEX_DIR)$(PATH_SEPARATOR)$$TEXINPUTS" \
 	$(DVIPS) $(AM_V_texinfo) -o $@ $<
@@ -592,19 +598,21 @@ dist-info: $(INFO_DEPS)
 mostlyclean-aminfo:
 	-rm -rf gawk.t2d gawk.t2p gawkinet.t2d gawkinet.t2p gawkworkflow.t2d \
 	  gawkworkflow.t2p pm-gawk.t2d pm-gawk.t2p gawknotes.t2d \
-	  gawknotes.t2p
+	  gawknotes.t2p gawkext.t2d gawkext.t2p
 
 clean-aminfo:
 	-test -z "gawk.dvi gawk.pdf gawk.ps gawk.html gawkinet.dvi gawkinet.pdf \
 	  gawkinet.ps gawkinet.html gawkworkflow.dvi gawkworkflow.pdf \
 	  gawkworkflow.ps gawkworkflow.html pm-gawk.dvi pm-gawk.pdf \
 	  pm-gawk.ps pm-gawk.html gawknotes.dvi gawknotes.pdf \
-	  gawknotes.ps gawknotes.html" \
+	  gawknotes.ps gawknotes.html gawkext.dvi gawkext.pdf \
+	  gawkext.ps gawkext.html" \
 	|| rm -rf gawk.dvi gawk.pdf gawk.ps gawk.html gawkinet.dvi gawkinet.pdf \
 	  gawkinet.ps gawkinet.html gawkworkflow.dvi gawkworkflow.pdf \
 	  gawkworkflow.ps gawkworkflow.html pm-gawk.dvi pm-gawk.pdf \
 	  pm-gawk.ps pm-gawk.html gawknotes.dvi gawknotes.pdf \
-	  gawknotes.ps gawknotes.html
+	  gawknotes.ps gawknotes.html gawkext.dvi gawkext.pdf \
+	  gawkext.ps gawkext.html
 
 maintainer-clean-aminfo:
 	@list='$(INFO_DEPS)'; for i in $$list; do \
@@ -945,9 +953,9 @@ uninstall-man: uninstall-man1
 # to ensure that awkcard.tr is processed by tbl.
 #AWKCARD = awkcard.nc
 
-postscript: gawk.ps gawkinet.ps gawkworkflow.ps pm-gawk.ps gawk.1.ps gawkbug.1.ps pm-gawk.1.ps $(AWKCARD)
+postscript: gawk.ps gawkinet.ps gawkworkflow.ps gawkext.ps pm-gawk.ps gawk.1.ps gawkbug.1.ps pm-gawk.1.ps $(AWKCARD)
 
-pdf-local: postscript gawk.pdf gawkinet.pdf awkcard.pdf gawk.1.pdf gawkbug.1.pdf pm-gawk.1.pdf pm-gawk.pdf
+pdf-local: postscript gawk.pdf gawkinet.pdf gawkext.pdf awkcard.pdf gawk.1.pdf gawkbug.1.pdf pm-gawk.1.pdf pm-gawk.pdf
 
 gawk.ps: gawk.dvi
 	TEXINPUTS=$(srcdir): dvips -o gawk.ps gawk.dvi
@@ -957,6 +965,9 @@ gawkinet.ps: gawkinet.dvi
 
 gawkworkflow.ps: gawkworkflow.dvi
 	TEXINPUTS=$(srcdir): dvips -o gawkworkflow.ps gawkworkflow.dvi
+
+gawkext.ps: gawkext.dvi
+	TEXINPUTS=$(srcdir): dvips -o gawkext.ps gawkext.dvi
 
 notes.ps: notes.dvi
 	TEXINPUTS=$(srcdir): dvips -o notes.ps notes.dvi
@@ -994,11 +1005,11 @@ awkcard.nc: $(CARDFILES)
 awkcard.pdf: awkcard.ps
 	ps2pdf awkcard.ps awkcard.pdf
 
-spell: spellmanual spellnotes spellworkflow spellmanpage spellinet
+spell: spellmanual spellnotes spellworkflow spellmanpage spellinet spellext
 
 spellmanual:
 	@echo ==== gawk.texi ====;
-	export LC_ALL=C ; spell "$(srcdir)"/gawk.texi | \
+	export LC_ALL=C ; spell "$(srcdir)"/gawk.texi "$(srcdir)"/gawkextlib.texi | \
 	sort -u | comm -23 - "$(srcdir)"/wordlist
 
 spellnotes:
@@ -1010,6 +1021,11 @@ spellworkflow:
 	@echo ==== gawkworkflow.texi ====
 	export LC_ALL=C ; spell "$(srcdir)"/gawkworkflow.texi | \
 	sort -u | comm -23 - "$(srcdir)"/wordlist2
+
+spellext:
+	@echo ==== gawkext.texi ====
+	export LC_ALL=C ; spell "$(srcdir)"/gawkext.texi "$(srcdir)"/gawkextlib.texi | \
+	sort -u | comm -23 - "$(srcdir)"/wordlist8
 
 spellmanpage: spellgawkmanpage spellgawkbugmanpage spellpmgawkmanpage
 

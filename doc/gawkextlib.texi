@@ -1,0 +1,91 @@
+@cindex extensions @subentry loadable @subentry @code{gawkextlib} project
+
+@cindex @code{gawkextlib} project
+The @uref{https://sourceforge.net/projects/gawkextlib/, @code{gawkextlib}}
+project provides a number of @command{gawk} extensions, including one for
+processing XML files.  This is the evolution of the original @command{xgawk}
+(XML @command{gawk}) project.
+
+There are a number of extensions. The list of available extensions as well
+as their on-line full documentation can be seen in the 
+@uref{https://gawkextlib.sourceforge.net/, @code{gawkextlib} web pages}.
+
+Some of the more interesting extensions are:
+
+@itemize @bullet
+@item
+@code{abort} extension. This allows you to exit immediately from your
+@command{awk} program without running the @code{END} rules.
+
+@item
+@code{json} extension.
+This serializes a multidimensional array into a JSON string, and
+can deserialize a JSON string into a @command{gawk} array.
+This extension is interesting since it is written in C++ instead of C.
+
+@item
+@code{mbs} extension.
+This provides several functions that let you work with the bytes
+of a string, instead of working in characters.
+
+@item
+MPFR library extension.
+This provides access to a number of MPFR functions that @command{gawk}'s
+native MPFR support does not.
+
+@item
+Select extension. This provides functionality based on the
+@code{select()} system call.
+
+@item
+XML parser extension, using the @uref{https://expat.sourceforge.net, Expat}
+XML parsing library
+@end itemize
+
+@cindex @command{git} utility
+You can check out the code for the @code{gawkextlib} project
+using the @uref{https://git-scm.com, Git} distributed source
+code control system.  The command is as follows:
+
+@example
+git clone git://git.code.sf.net/p/gawkextlib/code gawkextlib-code
+@end example
+
+@cindex RapidJson JSON parser library
+You will need to have the @uref{https://www.rapidjson.org, RapidJson}
+JSON parser library installed in order to build and use the @code{json} extension.
+
+@cindex Expat XML parser library
+You will need to have the @uref{https://expat.sourceforge.net, Expat}
+XML parser library installed in order to build and use the XML extension.
+
+In addition, you must have the GNU Autotools installed
+(@uref{https://www.gnu.org/software/autoconf, Autoconf},
+@uref{https://www.gnu.org/software/automake, Automake},
+@uref{https://www.gnu.org/software/libtool, Libtool},
+and
+@uref{https://www.gnu.org/software/gettext, GNU @command{gettext}}).
+
+The simple recipe for building and testing @code{gawkextlib} is as follows.
+First, build and install @command{gawk}:
+
+@example
+cd .../path/to/gawk/code
+./configure --prefix=/tmp/newgawk     @ii{Install in /tmp/newgawk for now}
+make && make check                    @ii{Build and check that all is OK}
+make install                          @ii{Install gawk}
+@end example
+
+Next, go to @url{https://sourceforge.net/projects/gawkextlib/files} to
+download @code{gawkextlib} and any extensions that you would like to build.
+The @file{README} file at that site explains how to build the code.  If you
+installed @command{gawk} in a non-standard location, you will need to
+specify @samp{./configure --with-gawk=@var{/path/to/gawk}} to find it.
+You may need to use the @command{sudo} utility
+to install both @command{gawk} and @code{gawkextlib}, depending upon
+how your system works.
+
+If you write an extension that you wish to share with other
+@command{gawk} users, consider doing so through the
+@code{gawkextlib} project.
+See the project's website for more information.
