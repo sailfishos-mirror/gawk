@@ -463,13 +463,8 @@ typedef struct exp_node {
 	char *vname;	// common to several types
 	union subparts {
 		struct _array {		/* Node_var_array */
-			// FIXME: 7/2026: Arrays fall over and die miserably if
-			// these two fields aren't in a union. Try to figure
-			// this out one day.
-			union why {
-				BUCKET **buckets;
-				struct exp_node **nodes;
-			} why;
+			BUCKET **buckets;
+			struct exp_node **nodes;
 			const array_funcs_t *array_funcs;
 			long array_base;
 			size_t table_size;
@@ -580,8 +575,8 @@ typedef struct exp_node {
 
 /* Node_var_array: */
 
-#define buckets		sub.array.why.buckets
-#define nodes		sub.array.why.nodes
+#define buckets		sub.array.buckets
+#define nodes		sub.array.nodes
 #define array_funcs	sub.array.array_funcs
 #define array_base	sub.array.array_base
 #define table_size	sub.array.table_size

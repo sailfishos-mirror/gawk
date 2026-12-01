@@ -109,6 +109,7 @@ null_array(NODE *symbol)
 {
 	symbol->type = Node_var_array;
 	symbol->array_funcs = & null_array_func;
+	symbol->nodes = NULL;
 	symbol->buckets = NULL;
 	symbol->table_size = 0;
 	symbol->array_size = 0;
