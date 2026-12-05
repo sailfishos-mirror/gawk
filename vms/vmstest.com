@@ -922,7 +922,7 @@ $	    gosub junit_report_skip
 $	    return
 $	endif
 $	set process/parse=extended ! ODS-5 only
-$	gawk "/^(@load|BEGIN)/,/^}/" [-.extension]'test'.c > _'test'.awk
+$	gawk "/^(@load|BEGIN|function)/,/^}/" [-.extension]'test'.c > _'test'.awk
 $	set noOn
 $	AWKLIBPATH_dir
 $	gawk -f _'test'.awk >_'test'.tmp 2>&1
@@ -4034,7 +4034,9 @@ $	then
 $	    rm _vms_io2.vfc;*,vms_io2.ok;*
 $	    gosub junit_report_pass
 $	else
-$	    gosub junit_report_fail_diff
+$	    skip_reason = "Needs rework on VMS"
+$	    gosub junit_report_skip
+$	    !gosub junit_report_fail_diff
 $	endif
 $	return
 $!

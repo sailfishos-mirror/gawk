@@ -18,20 +18,17 @@
 
 #include "awk.h"	/* really "../awk.h" */
 
+#include <errno.h>
+#include <stdio.h>
+
 #ifndef NO_TTY_FWRITE
 #include "vms.h"
-#include <stdio.h>
-#include <errno.h>
 
-#ifdef VAXC_BUILTINS
-#pragma builtins		/* VAXC V3.0 & up */
-# define find_c(s,n,c) ((n) - _LOCC((c),(n),(s)))
-#else	/*VAXC_BUILTINS*/
+
 static int find_c( const char *s, int n, char c ) {
     register const char *t = (const char *)memchr(s, c, n);
     return (t == 0 ? n : t - s);	/* 0..n-1, or n if not found */
 }
-#endif	/*VAXC_BUILTINS*/
 #define is_stdout(file_no) ((file_no) == 1)	/* fileno(stdout) */
 #define is_stderr(file_no) ((file_no) == 2)	/* fileno(stderr) */
 

@@ -20,17 +20,41 @@
 #ifndef VMS_STDIO_H
 #define VMS_STDIO_H
 
+/* getopt in the CRTL stdio.h/unistd.h does not work the way that GNU
+   wants it to, so need to hide the definitions.
+   This is a bit messy because the definitions are exposed in two
+   VMS-provided header files.
+*/
+#ifdef getopt
+#undef getopt
+#endif
+#ifdef opterr
+#undef opterr
+#endif
+#ifdef optind
+#undef optind
+#endif
+#ifdef optopt
+#undef optopt
+#endif
+#define getopt hide_getopt
+#define opterr hide_opterr
+#define optind hide_optind
+#define optopt hide_optopt
+
 #include <vms_fake_path/stdio.h>
 
-/* The snprintf not handling -0.0 on IA64 as expected */
-#if defined(__ia64) || defined(__ia64__)
-int vms_snprintf(char *str, size_t size, const char *format, ...);
-#ifdef snprintf
-#undef snprintf
-#endif
-#define snprintf vms_snprintf
-#endif /* __ia64 || __ia64__ */
+/* Clear the macro that hid getopt */
+#undef getopt
+#undef opterr
+#undef optind
+#undef optopt
+#define getopt gnu_getopt
+#define opterr gnu_opterr
+#define optind gnu_optind
+#define optopt gnu_optopt
 
+#include <vms_fake_path/errno.h>
 
 /* These are broken in some versions of the CRTL */
 #define vms_feof_unlocked(fp) ((*fp) ? \
@@ -91,7 +115,25 @@ int vms_snprintf(char *str, size_t size, const char *format, ...);
 # define P_tmpdir "/tmp"
 #endif
 
-#if 0 /* future wrappers to enable better compatibilty */
+/* Fileno can access violate on a null pointer instead of returning -1.
+   C runtime says to make sure fileno macro is undefined.
+*/
+#ifdef fileno
+#undef fileno
+#endif
+static int
+vms_fileno(FILE *fp)
+{
+    if (fp == NULL)
+      {
+        errno = EBADF;
+        return -1;
+      }
+    return fileno(fp);
+}
+#define fileno(__fp) vms_fileno(__fp)
+
+#if 0 /* future wrappers to enable better compatibility */
 __FILE_ptr32
 vms_fopen (const char * file_spec, const char * a_mode);
 #define fopen(__file_spec, __a_mode) vms_fopen (__file_spec, __a_mode)
@@ -110,13 +152,25 @@ of buffer)
 __FILE_ptr32 vms_freopen (const char * file_spec, const char * a_mode, FILE *
                           file_ptr);
 */
+#endif
 
 /* popen related */
-/*
-int vms_pclose (FILE * stream);
-__FILE_ptr32 vms_popen (const char *command, const char *type);
-*/
+int
+vms_pclose (FILE * stream);
+#ifdef pclose
+#undef pclose
+#endif
+#define pclose vms_pclose
 
+__FILE_ptr32
+vms_popen (const char *command, const char *type);
+#ifdef popen
+#undef popen
+#endif
+#define popen vms_popen
+
+
+#if 0 /* future wrappers to enable better compatibility */
 int
 vms_remove (const char *file_spec);
 #define remove(path) vms_remove (path)
@@ -126,6 +180,15 @@ vms_rename (const char *old, const char *new);
 #define rename(old, new) vms_rename (old, new)
 
 #endif /* future */
+
+/* The snprintf not handling -0.0 on IA64 as expected */
+#if defined(__ia64) || defined(__ia64__)
+int vms_snprintf(char *str, size_t size, const char *format, ...);
+#ifdef snprintf
+#undef snprintf
+#endif
+#define snprintf vms_snprintf
+#endif /* __ia64 || __ia64__ */
 
 #endif /* VMS_STDIO_H */
 

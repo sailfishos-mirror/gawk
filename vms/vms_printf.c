@@ -1,4 +1,4 @@
-/* vms_printf.c - augmentation for the fwrite() function.
+/* vms_printf.c - augmentation for the printf() function.
 
    Original author John E. Malmberg
 

@@ -12,7 +12,7 @@
 #	than the date of "awkgram.y", so that MMS won't try to build that
 #	target.  If you use bison and it is already defined system-wide,
 #	you will need to edit the PARSERINIT definition.
-#	Currenty not being built or tested with yacc or bison and relying
+#	Currently not being built or tested with yacc or bison and relying
 #	on the gawk pre-built files.
 #
 # command.c :
@@ -87,7 +87,8 @@ AWKOBJS = $(AWKOBJ1),$(AWKOBJ2)
 # VMSOBJS
 #	VMS specific stuff
 VMSCODE = vms_misc.obj,vms_popen.obj,vms_fwrite.obj,vms_args.obj,\
-	vms_gawk.obj,vms_cli.obj,vms_crtl_init.obj,vms_printf.obj
+	vms_gawk.obj,vms_cli.obj,vms_crtl_init.obj,vms_open.obj,\
+        vms_printf.obj
 VMSCMD	= gawk_cmd.obj			# built from .cld file
 VMSOBJS = $(VMSCODE),$(VMSCMD)
 
@@ -126,10 +127,9 @@ gawk.opt : $(MAKEFILE) config.h         # create linker options file
       @ close opt
       $ @$(VMSDIR)gawk_ident.com
 
-$(VMSCODE)	: awk.h config.h $(VMSDIR)redirect.h $(VMSDIR)vms.h
-$(AWKOBJS)	: awk.h gettext.h $(SUPPORT)minrx.h \
-		  config.h $(VMSDIR)redirect.h
-$(GAWKOBJ)	: awk.h config.h $(VMSDIR)redirect.h
+$(VMSCODE)	: awk.h config.h $(VMSDIR)vms.h
+$(AWKOBJS)	: awk.h gettext.h $(SUPPORT)minrx.h config.h
+$(GAWKOBJ)	: awk.h config.h
 
 #-----------------------------------------------------------------------------
 # Older versions of MMS have problems handling lower case file names typically
@@ -139,9 +139,16 @@ $(GAWKOBJ)	: awk.h config.h $(VMSDIR)redirect.h
 array.obj	: array.c
 awkgram.obj	: awkgram.c awk.h
 builtin.obj	: builtin.c floatmagic.h $(SUPPORT)random.h
+    $(CC)$(CEFLAGS)/define=($(CDEFS),TTY_FWRITE)/object=$(MMS$TARGET) \
+          builtin.c
+
 cint_array.obj	: cint_array.c
 command.obj	: command.c cmd.h
+
+# Special for TTY_FWRITE
 debug.obj	: debug.c cmd.h
+    $(CC)$(CEFLAGS)/define=($(CDEFS),TTY_FWRITE)/object=$(MMS$TARGET) \
+          debug.c
 
 awkmem.obj      : awkmem.c
 ext.obj		: ext.c
@@ -153,7 +160,11 @@ gawkmisc.obj	: gawkmisc.c $(VMSDIR)gawkmisc.vms
 getopt.obj	: $(SUPPORT)getopt.c
 getopt1.obj	: $(SUPPORT)getopt1.c
 int_array.obj	: int_array.c
+
+# Special for TTY_FWRITE
 io.obj		: io.c
+    $(CC)$(CEFLAGS)/define=($(CDEFS),TTY_FWRITE)/object=$(MMS$TARGET) io.c
+
 main.obj    : main.c
 msg.obj		: msg.c
 mpfr.obj	: mpfr.c
@@ -166,13 +177,14 @@ re.obj		: re.c
 # MMS 4.0 gets MMS$SOURCE wrong for the $(SUPPORT) paths.
 minrx.obj	: $(SUPPORT)minrx.c \
 		  $(SUPPORT)minrx.h
-    $(CC)$(CEFLAGS)/define=(HAVE_CONFIG_H)/object=$(MMS$TARGET) \
+    $(CC)$(CEFLAGS)/define=($(CDEFS))/object=$(MMS$TARGET) \
       $(SUPPORT)minrx.c
 
 str_array.obj	: str_array.c
 symbol.obj	: symbol.c
 version.obj	: version.c
 vms_misc.obj	: $(VMSDIR)vms_misc.c
+vms_open.obj	: $(VMSDIR)vms_open.c
 vms_popen.obj	: $(VMSDIR)vms_popen.c
 vms_printf.obj  : $(VMSDIR)vms_printf.c
 vms_fwrite.obj	: $(VMSDIR)vms_fwrite.c
@@ -233,9 +245,9 @@ extensions : filefuncs.exe fnmatch.exe inplace.exe ordchr.exe readdir.exe \
         @ write sys$output "$< are up to date"
 
 filefuncs.exe : filefuncs.obj stack.obj gawkfts.obj \
-           vms_printf.obj $(plug_opt)
+           vms_printf.obj vms_open.obj $(plug_opt)
 	link/share=$(MMS$TARGET) $(MMS$SOURCE), stack.obj, gawkfts.obj, \
-		vms_printf.obj, $(plug_opt)/opt
+		vms_printf.obj, vms_open.obj, $(plug_opt)/opt
 
 fnmatch.exe : fnmatch.obj vms_printf.obj $(plug_opt)
 	link/share=$(MMS$TARGET) $(MMS$SOURCE), vms_printf.obj,  $(plug_opt)/opt
@@ -258,8 +270,9 @@ revtwoway.exe : revtwoway.obj vms_printf.obj $(plug_opt)
 rwarray.exe : rwarray.obj vms_printf.obj $(plug_opt)
 	link/share=$(MMS$TARGET) $(MMS$SOURCE), vms_printf.obj, $(plug_opt)/opt
 
-testext.exe : testext.obj vms_printf.obj $(plug_opt)
-	link/share=$(MMS$TARGET) $(MMS$SOURCE), vms_printf.obj, $(plug_opt)/opt
+testext.exe : testext.obj vms_printf.obj vms_open.obj  $(plug_opt)
+	link/share=$(MMS$TARGET) $(MMS$SOURCE), vms_printf.obj, \
+        vms_open.obj, $(plug_opt)/opt
 
 time.exe : time.obj vms_printf.obj $(plug_opt)
 	link/share=$(MMS$TARGET) $(MMS$SOURCE), vms_printf.obj, $(plug_opt)/opt

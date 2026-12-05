@@ -120,6 +120,35 @@ typedef unsigned int uint_fast32_t;
 #define SIG_ATOMIC_MAX __INT32_MAX
 #endif
 
+#ifndef INT32_MIN
+#define INT32_MIN       (-2147483647-1)
+#endif
+#ifndef UINT32_MAX
+#define UINT32_MAX      (4294967295UL)
+#endif
+#ifndef __VAX
+#ifndef INT64_MIN
+#define INT64_MIN       (-9223372036854775807LL-1)
+#endif
+#ifndef UINT64_MAX
+#define UINT64_MAX      (18446744073709551615ULL)
+#endif
+#ifndef INTMAX_MIN
+#define INTMAX_MIN      INT64_MIN
+#endif
+#ifndef UINTMAX_MAX
+#define UINTMAX_MAX     UINT64_MAX
+#endif
+#else
+#ifndef INTMAX_MIN
+#define INTMAX_MIN      INT32_MIN
+#endif
+#ifndef UINTMAX_MAX
+#define UINTMAX_MAX     UINT32_MAX
+#endif
+#endif /* __VAX */
+
+
 #ifndef SIZE_MAX
 #define SIZE_MAX __UINT32_MAX
 #endif
@@ -157,7 +186,7 @@ typedef unsigned int uint_fast32_t;
 #endif
 
 #ifndef INT_FAST8_MIN
-#define INT_FAST8_MIN UNIT8_MAX
+#define INT_FAST8_MIN UINT8_MAX
 #endif
 
 #ifndef INT16_MIN
@@ -247,7 +276,7 @@ typedef unsigned int uint_fast32_t;
 #endif
 
 #ifndef INT_FAST64_UMAX
-#define INT_FAST64_UMAX UNIT64_MAX
+#define INT_FAST64_UMAX UINT64_MAX
 #endif
 
 #endif /* __VAX */

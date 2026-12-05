@@ -10,15 +10,10 @@ or
 or
  |$ MMK/DESCRIPTION=[.VMS]DESCRIP.MMS gawk
 
-Note that on IA64 and Alpha the case of the target may be important.
+Note that on 64 bit OpenVMS the case of the target may be important.
 MMS has had problems on ODS-5 volumes.  MMK does not have these issues.
 MMK is available free from https://github.com/endlesssoftware/mmk.
 The most recent builds of gawk on VMS used MMK.
-
-The vmsbuild.com script is no longer being tested.
-
-DEC C  -- use either vmsbuild.com or descrip.mms as is.
-       DEC C is also known as Compaq C and HP C.
 
 Currently as of 2026, only builds for 64 bit OpenVMS hardware are being built
 from the files in this distribution.
@@ -31,6 +26,8 @@ Builds have been using:
     HP C V7.3-020 on OpenVMS IA64 V8.4-2L3
     HP C V7.3-010 on OpenVMS Alpha V8.4-2L1
 
+Note all of the above are generically referred to as "DEC C".
+
 Compiling dynamic extensions on VMS:
 
 GAWK comes with some dynamic extensions.  The extensions that have been
@@ -40,6 +37,18 @@ ported to VMS can be built using one of the following commands.
 or
  |$ MMK/DESCRIPTION=[.VMS]DESCRIP.MMS extensions
 
+Building with ccflags=/debug/noopt will give linker warnings on x86_64
+about "undefined symbol: main_beginfile".  You can ignore this warning.
+It appears to be an x86_64 build tool issue.
+
+You need to specify the gawk_debug target in order to get a gawk_debug.exe
+that is actually linked to run in debug.  The gawk.exe will always be linked to
+run normally.
+
+ |$ MMS/DESCRIPTION=[.VMS]DESCRIP.MMS gawk_debug
+or
+ |$ MMK/DESCRIPTION=[.VMS]DESCRIP.MMS gawk_debug
+
 GAWK uses AWKLIBPATH as either an environment variable or a logical name
 to find the dynamic extensions.
 
@@ -48,6 +57,8 @@ floating point, pointer size, and symbol name handling as gawk.
 Alpha and Itanium should use IEEE floating point.  The pointer size is 32 bits,
 and the symbol name handling is to be exact case with CRC shortening for
 symbols longer than 32 bits.
+
+In the future, the pointer size may change to 64 bits.
 
 Currently dynamic extensions have only been tested to work on VMS 8.3 and later
 on x86_64, Alpha and Itanium.
@@ -66,8 +77,6 @@ header file is included.  Usually this will be done with a config.h file.
 #endif
 #endif
 #endif
-
-Alpha and Itanium:
 
 /name=(as_is,short)
 /float=ieee/ieee_mode=denorm_results

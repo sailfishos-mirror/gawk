@@ -885,9 +885,7 @@ path_environ(const char *pname, const char *dflt)
 static NODE *
 load_environ()
 {
-#if ! (defined(VMS) && defined(__DECC))
 	extern char **environ;
-#endif
 	char *var, *val;
 	int i;
 	NODE *sub, *newval;

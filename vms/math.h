@@ -37,5 +37,12 @@ static double vms_copysign(double num1, double num2) {
 
 #endif /* __VAX */
 
+/* Missing on some VMS 8.x systems. */
+#ifndef signbit
+#ifndef __HIGHBYTE
+#define __HIGHBYTE(x)   (((unsigned char *)&x)[sizeof(x)-1])
+#endif /* __HIGHBYTE */
+#define signbit(x)      (__HIGHBYTE(x) & 0x80)
+#endif
 
 #endif /* VMS_MATH_H */

@@ -31,42 +31,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-/* OpenVMS has some definitions in fp.h that should be in math.h */
-/* From John Malmberg, wb8tyw@qsl.net */
-#ifdef __VMS
-#include <fp.h>
-/* isnan () macro is broken */
-#undef isnan
-/* VMS has POSIX confirming limits.h */
-#ifndef _REGEX_INCLUDE_LIMITS_H
-#define _REGEX_INCLUDE_LIMITS_H 1
-#endif
-#ifndef _GNU_SOURCE
-#define _GNU_SOURCE 1
-#endif /* _GNU_SOURCE */
-#ifndef SIZE_MAX
-#define SIZE_MAX (__UINT32_MAX)
-#endif /* SIZE_MAX */
-#define ULONG_WIDTH 32
-#ifndef __VAX
-#ifndef ULLONG_MAX
-#define ULLONG_MAX __UINT64_MAX
-#endif /* ULLONG_MAX */
-#endif /* __VAX */
-#ifndef HAVE_STDINT_H
-typedef char int_least8_t;
-typedef unsigned char uint_least8_t;
-typedef short int_least16_t;
-typedef unsigned short uint_least16_t;
-typedef unsigned long uint_fast32_t;
-typedef long int_fast32_t;
-#ifndef __VAX
-typedef long long int_fast64_t;
-typedef unsigned long long uint_fast64_t;
-#endif /* __VAX */
-#endif
-#endif /* __VMS */
-
 #if defined(_AIX)
 #define _XOPEN_SOURCE_EXTENDED 1
 #endif

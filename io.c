@@ -115,7 +115,7 @@
 #define ENFILE EMFILE
 #endif
 
-#if defined(VMS)
+#if defined(__VMS)
 #include <ssdef.h>
 #ifndef SS$_EXBYTLM
 #define SS$_EXBYTLM 0x2a14  /* VMS 8.4 seen */
@@ -372,15 +372,6 @@ binmode(const char *mode)
 #else
 #define binmode(mode)	(mode)
 #endif
-
-#ifdef VMS
-/* File pointers have an extra level of indirection, and there are cases where
-   `stdin' can be null.  That can crash gawk if fileno() is used as-is.  */
-static int vmsrtl_fileno(FILE *);
-static int vmsrtl_fileno(fp) FILE *fp; { return fileno(fp); }
-#undef fileno
-#define fileno(FP) (((FP) && *(FP)) ? vmsrtl_fileno(FP) : -1)
-#endif	/* VMS */
 
 /* after_beginfile --- reset necessary state after BEGINFILE has run */
 
@@ -1064,7 +1055,7 @@ redirect_string(const char *str, size_t explen, bool not_string,
 			/* too many files open -- close one and try again */
 			if (errno == EMFILE || errno == ENFILE)
 				close_one();
-#ifdef VMS
+#ifdef __VMS
 			/* Alpha/VMS V7.1+ C RTL is returning these instead
 			   of EMFILE (haven't tried other post-V6.2 systems) */
 			else if ((errno == EIO || errno == EVMSERR) &&
@@ -3134,7 +3125,7 @@ find_source(const char *src, struct stat *stb, int *errcode, int is_extlib)
 	if (path == NULL) {
 		char *file_awk;
 		int save_errno = errno;
-#ifdef VMS
+#ifdef __VMS
 		int vms_save = vaxc$errno;
 #endif
 
@@ -3145,7 +3136,7 @@ find_source(const char *src, struct stat *stb, int *errcode, int is_extlib)
 		free(file_awk);
 		if (path == NULL) {
 			errno = save_errno;
-#ifdef VMS
+#ifdef __VMS
 			vaxc$errno = vms_save;
 #endif
 		}
@@ -3903,7 +3894,7 @@ csvscan(IOBUF *iop, struct recmatch *recm, SCANSTATE *state)
 
 	/* look for a newline outside quotes */
 	do {
-		while (*bp != rs && bp < iop->dataend) { 
+		while (*bp != rs && bp < iop->dataend) {
 			if (*bp == '\"')
 				in_quote = ! in_quote;
 			bp++;
@@ -4510,7 +4501,7 @@ get_read_timeout(IOBUF *iop)
 static ssize_t
 read_with_timeout(int fd, void *buf, size_t size)
 {
-#if ! defined(VMS)
+#if ! defined(__VMS)
 	fd_set readfds;
 	struct timeval tv;
 #ifdef __MINGW32__
@@ -4553,9 +4544,9 @@ read_with_timeout(int fd, void *buf, size_t size)
 	errno = EAGAIN;
 #endif
 	return -1;
-#else  /* VMS */
+#else  /* __VMS */
 	return read(fd, buf, size);
-#endif	/* VMS */
+#endif	/* __VMS */
 }
 
 /*
@@ -4693,7 +4684,7 @@ save_pipe(int fd, FILE *fp, pid_t pid)
 static FILE *
 gawk_popen_write(const char *cmd)
 {
-#if defined(VMS) || defined(__MINGW32__)
+#if defined(__VMS) || defined(__MINGW32__)
 	return popen(cmd, binmode("w"));
 #else
 	pid_t childpid;
@@ -4754,7 +4745,7 @@ gawk_popen_write(const char *cmd)
 static int
 gawk_popen_write_close(FILE *fp)
 {
-#if defined(VMS) || defined(__MINGW32__)
+#if defined(__VMS) || defined(__MINGW32__)
 	return pclose(fp);
 #else
 	write_pipe *wp;

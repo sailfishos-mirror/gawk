@@ -23,30 +23,6 @@
 
 #ifndef PIPES_SIMULATED
 
-FILE *
-popen( const char *command, const char *mode )
-{
-    fatal(" Cannot open pipe `%s' (not implemented)", command);
-    /* NOT REACHED */
-    return 0;
-}
-
-int
-pclose( FILE *current )
-{
-    fatal(" Internal error ('pclose' not implemented)");
-    /* NOT REACHED */
-    return -1;
-}
-
-int
-fork( void )
-{
-    fatal(" Internal error ('fork' not implemented)");
-    /* NOT REACHED */
-    return -1;
-}
-
 #else	/*PIPES_SIMULATED*/
 	/*
 	 * Simulate pipes using temporary files; hope that the user
@@ -92,7 +68,7 @@ static int pipes_lim = 0;
 	pipes = new_p,  pipes_lim = new_p_lim;  } while(0)
 
 FILE *
-popen( const char *command, const char *mode )
+vms_popen( const char *command, const char *mode )
 {
     FILE *current;
     char *name;
@@ -128,7 +104,7 @@ popen( const char *command, const char *mode )
 }
 
 int
-pclose( FILE *current )
+vms_pclose( FILE *current )
 {
     int rval, cur = fileno(current);
 
@@ -142,7 +118,7 @@ pclose( FILE *current )
 	rval = vms_execute(pipes[cur].command, pipes[cur].name, (char *)0);
     }
     /* clean up */
-    unlink(pipes[cur].name);	/* get rid of the temporary file */
+    remove(pipes[cur].name);	/* get rid of the temporary file */
     pipes[cur].pmode = unopened;
     free(pipes[cur].name),  pipes[cur].name = 0;
     free(pipes[cur].command),  pipes[cur].command = 0;

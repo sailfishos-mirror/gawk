@@ -17,11 +17,16 @@
 #define HAVE_STDINT_H 1
 #endif
 
-/* Printf hacks.  Overiding printf family of functions disables the
-   internal defualt compiler optimzaitons to speed them up.
-   At some time we may want to do this on a module by module basis
+#ifndef GNU_SOURCE
+#define GNU_SOURCE 1
+#endif
+
+
+/* Printf hacks.  Overriding printf family of functions disables the
+   internal default compiler optimizations to speed them up.
+   At some time we may want to do this on a module by module basis.
 */
-#define NEED_WRAPPED_PRINTF 1 /* for now always wrap printf */
+#define NEED_WRAPPED_PRINTF 1 /* for now always wrap printf. */
 
 #ifdef NEED_WRAPPED_PRINTF
 
@@ -45,7 +50,7 @@ int vms_fprintf(FILE* stream, const char *format, ...);
 
 #endif /* NEED_WRAPPED_PRINTF */
 
-/* This will eventually go into vms/ctype.h */
+/* This will eventually go into vms/ctype.h. */
 
 #if (__CRTL_VER < 80500000)
 
@@ -56,11 +61,10 @@ static int isblank(c) { return (c == ' ' || c == '\t'); }
 #endif /* (__CRTL_VER < 80500000) */
 
 
-
 /* This is previous format supplying omissions from the header files
  * or the compiler.   Most of this will eventually be moved to wrappers
  * for the OS header files that should have been providing the values.
- * nothing new should be added here.
+ * Nothing new should be added here.
  */
 #if __CRTL_VER >= 70000000
 #define VMS_V7
@@ -89,7 +93,7 @@ static int isblank(c) { return (c == ' ' || c == '\t'); }
 
 #if __DECC_VER >= 60400000 && !defined(DEBUG)
 /* disable "new feature in C99" diagnostics (for regex code);
-   NEWC99 ought to suffice but doesn't (at least in V6.4) */
+   NEWC99 ought to suffice but doesn't (at least in V6.4). */
 #pragma message disable (NEWC99,DESIGNATORUSE)
 #pragma message disable (LONGDOUBLENYI)
 #pragma message disable (QUESTCOMPARE)
@@ -100,34 +104,30 @@ static int isblank(c) { return (c == ' ' || c == '\t'); }
 #endif
 #endif
 
-/* Standard compliant should only be using __VMS not VMS
-   This
+/* Standard-compliant should only be using __VMS not VMS.
+   Historically supplied by VMS C compilers but not guaranteed.
+   Only found use is in support/getopt.c which may need to be kept in sync
+   with the GNU source of the module.
+*/
 #ifndef VMS
 #define VMS 1
 #endif
 
-/* Need to hide some stuff */
-#define getopt hide_getopt
-#define optopt hide_optopt
-#define optind hide_optind
-#define optarg hide_optarg
-#define opterr hide_opterr
-#define getpgrp hide_getpgrp
-#define unsetenv hide_unsetenv
-#define read hide_read
+/* Need to hide some stuff to replace it with GNU code until we learn
+   how to get the GNU code to build with symbol prefixes. */
 #define delete hide_delete
 #define getcwd hide_getcwd
-#define getgid hide_getgid
-#define getegid hide_getegid
 #define setgid hide_setgid
 #define exit hide_exit
 #define _exit hide__exit
-#include <unistd.h>
 #include <stdlib.h>
-#include <stdio.h>
+
 #include <time.h>
 #include <stsdef.h>
 #include <string.h>
+
+/* For now <stat.h> needs some compile options enabled that break
+   other VMS header modules. */
 #ifndef _POSIX_C_SOURCE
 #define _POSIX_C_SOURCE 2
 #define _XOPEN_SOURCE 1
@@ -137,34 +137,29 @@ static int isblank(c) { return (c == ' ' || c == '\t'); }
 #undef _XOPEN_SOURCE
 #undef _XOPEN_SOURCE_EXTENDED
 #endif
+
 #define HAVE_STRPTIME 1
-#undef getopt
-#undef optopt
-#undef optind
-#undef optarg
-#undef opterr
-#undef getpgrp
 #undef getcwd
-#undef unsetenv
-#undef read
 #undef delete
-#undef getgid
-#undef getegid
 #undef setgid
 #undef exit
 #undef _exit
-#ifdef HAVE_STRNCASECMP
-#undef HAVE_STRNCASECMP
+
+/* Configure not checking for this, but time.c is. */
+#ifndef HAVE_NANOSLEEP
+#define HAVE_NANOSLEEP
 #endif
-#define IN_CONFIG_H
-#include "redirect.h"
-#undef IN_CONFIG_H
-#define getpgrp gawk_vms_getpgrp
+
+/* Only used for io.c,debug.c for now. */
+#ifdef TTY_FWRITE
+#define fwrite		tty_fwrite
+#define fclose		tty_fclose
+extern size_t fwrite(const void *,size_t,size_t,FILE *);
+extern int    fclose(FILE *);
+#endif
+
 #ifdef HAVE_SETENV
 #undef HAVE_SETENV
-#endif
-#ifdef HAVE_UNSETENV
-#undef HAVE_UNSETENV
 #endif
 #ifdef HAVE_STRFTIME
 #undef HAVE_STRFTIME
@@ -187,6 +182,8 @@ static int isblank(c) { return (c == ' ' || c == '\t'); }
  * used if the AWKPATH environment variable is undefined.
  *
  * Note: OK even if no AWK_LIBRARY logical name has been defined.
+ * TODO: These environment variables should support GNV$ prefixed
+ * versions.
  */
 
 #define DEFPATH	".,/AWK_LIBRARY"
@@ -203,17 +200,19 @@ static int isblank(c) { return (c == ' ' || c == '\t'); }
  */
 #define PIPES_SIMULATED	1
 
-/* Extension for shared libraries */
+/* Extension for shared libraries. */
 #define SHLIBEXT	"exe"
 
+/* Currently not using VMS built in alloca macro. */
 #define NO_ALLOCA
 #define STACK_DIRECTION (-1)
 
+/* Force use of Posix exit that encodes 0-255 in returned status. */
 void decc$exit(int status);
 #define _exit(foo) vms_exit(foo)
 #define exit(foo) vms_exit(foo)
 
-/* Use POSIX exit codes here */
+/* Use POSIX exit codes here. */
 #ifdef EXIT_FAILURE
 #undef EXIT_FAILURE
 #endif
@@ -246,13 +245,15 @@ static void vms_exit(int status) {
 }
 
 #define TIME_T_UNSIGNED 1
-#include "custom.h"
-/* TEMP Fixup for V9.2-2 termios header not compatible */
+/* TEMP Fixup for V9.2-2 termios header not compatible. */
 #ifdef HAVE_TERMIOS_H
 #undef HAVE_TERMIOS_H
 #endif
 
-/* Supress noises about non DECC known pragmas */
+/* Suppress noise about non DECC known pragmas. */
 #pragma message disable (unknownpragma)
+
+/* Nothing VMS-Specific should be in this file, but still need to include it. */
+#include "custom.h"
 
 #endif /* __CONFIG_VMS_H__ */

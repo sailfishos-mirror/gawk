@@ -108,7 +108,7 @@ extern U_Long SYS$DELLNM(const struct dsc$descriptor_s *,
 
 extern void   v_add_arg(int, const char *);
 extern void   vms_exit(int);
-extern char  *vms_strerror(int);
+extern void   vms_arg_fixup(int *,char ***);
 extern char  *vms_strdup(const char *);
 extern int    vms_devopen(const char *,int);
 extern int    vms_execute(const char *, const char *, const char *);

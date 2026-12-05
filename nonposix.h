@@ -68,7 +68,7 @@ char *strsignal (int);
 
 #endif	/* __MINGW32__ */
 
-#if defined(VMS) || defined(__MINGW32__)
+#if defined(__MINGW32__)
 int getpgrp(void);
 #endif
 

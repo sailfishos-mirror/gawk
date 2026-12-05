@@ -33,7 +33,7 @@
 #if defined(__MINGW32__)
 #include "pc/mbc32.c"
 #include "pc/gawkmisc.pc"
-#elif defined(VMS)
+#elif defined(__VMS)
 #include "vms/gawkmisc.vms"
 #else /* posix */
 #include "posix/gawkmisc.c"

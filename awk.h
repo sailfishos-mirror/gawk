@@ -129,26 +129,11 @@ extern size_t wcitomb (char *s, int wc, mbstate_t *ps);
 # include <sys/cred.h>
 #endif
 
-#ifndef VMS
 #ifdef HAVE_FCNTL_H
 #include <fcntl.h>
 #endif
 #include <sys/types.h>
 #include <sys/stat.h>
-#else	/* VMS */
-#include <stddef.h>
-#include <stat.h>
-#include <file.h>	/* avoid <fcntl.h> in io.c */
-/* debug.c needs this; when _DECC_V4_SOURCE is defined (as it is
-   in our config.h [vms/vms-conf.h]), off_t won't get declared */
-# if !defined(__OFF_T) && !defined(_OFF_T)
-#  if defined(____OFF_T) || defined(___OFF_T)
-typedef __off_t off_t;	/* __off_t is either int or __int64 */
-#  else
-typedef int off_t;
-#  endif
-# endif
-#endif	/* VMS */
 
 #ifdef HAVE_STRING_H
 #include <string.h>
@@ -163,11 +148,6 @@ typedef int off_t;
 #if HAVE_UNISTD_H
 #include <unistd.h>
 #endif	/* HAVE_UNISTD_H */
-
-#ifdef VMS
-#include <unixlib.h>
-#include "vms/redirect.h"
-#endif  /*VMS*/
 
 #ifndef O_BINARY
 #define O_BINARY	0

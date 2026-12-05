@@ -38,39 +38,8 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 
-#ifdef __VMS
-#ifndef HAVE_NANOSLEEP
-#define HAVE_NANOSLEEP
-#endif
 #ifdef gettimeofday
 #undef gettimeofday
-#endif
-#ifdef __ia64__
-/* nanosleep not working correctly on IA64 */
-static int
-vms_fake_nanosleep(struct timespec *rqdly, struct timespec *rmdly)
-{
-	int result;
-	struct timespec mtime1, mtime2;
-
-	result = nanosleep(rqdly, &mtime1);
-	if (result == 0)
-		return 0;
-
-	/* On IA64 it returns 100 nanoseconds early with an error */
-	if ((mtime1.tv_sec == 0) && (mtime1.tv_nsec <= 100)) {
-		mtime1.tv_nsec += 100;
-		result = nanosleep(&mtime1, &mtime2);
-		if (result == 0)
-			return 0;
-		if ((mtime2.tv_sec == 0) && (mtime2.tv_nsec <= 100)) {
-			return 0;
-		}
-	}
-	return result;
-}
-#define nanosleep(x,y) vms_fake_nanosleep(x, y)
-#endif
 #endif
 
 #include "gawkapi.h"
