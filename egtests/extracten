@@ -10,9 +10,12 @@ else
 	rm -r en
 	mkdir en
 fi
+
 cd en
 cp $docen/gawk.texi gawktexi.en
-gawk -f $b/extracten.awk gawktexi.en
+cp $docen/gawkext.texi gawkext.en
+
+gawk -f $b/extracten.awk gawktexi.en gawkext.en
 cat $s/en/eg/prog/extract.awk $s/en/eg/lib/join.awk >$s/extract.en
 diff    $b/extracten.awk $s/extract.en
 if [ "$?" -ne "0" ]

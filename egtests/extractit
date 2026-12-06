@@ -10,11 +10,14 @@ else
 	rm -r it
 	mkdir it
 fi
+
 cd it
 cp $docit/gawk.texi gawktexi.it
-gawk -f $b/extractit.awk gawktexi.it
+cp $docit/gawkext.texi gawkext.it
+
+gawk -f $b/extractit.awk gawktexi.it gawkext.it
 cat $s/it/eg/prog/extract.awk $s/it/eg/lib/join.awk >$s/extract.it
-	diff    $b/extractit.awk $s/extract.it
+diff    $b/extractit.awk $s/extract.it
 if [ "$?" -ne "0" ]
 then
 	echo vimdiff $b/extractit.awk $s/extract.it
