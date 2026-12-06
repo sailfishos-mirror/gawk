@@ -677,6 +677,7 @@ enum { End = -1 };
 typedef struct WConv WConv;
 struct WConv {
 	WChar (*nextfn)(WConv *);
+	size_t mbmax;
 	const char *bp;
 	const char *ep;
 	const char *cp;
@@ -695,12 +696,10 @@ wconv_nextmbtowc(WConv *wc)
 	char32_t wct = L'\0';
 	if (wc->cp != wc->ep) {
 		size_t n = mbrtoc32(&wct, wc->cp, wc->ep - wc->cp, &wc->mbs);
-		if (n == 0 || n == (size_t) -1 || n == (size_t) -2) {
-			if (wct == L'\0')
-				wct = INT32_MIN + (unsigned char) *wc->cp++;
-		} else {
-			wc->cp += n;
-		}
+		if (n > wc->mbmax)
+			wct = INT32_MIN + (unsigned char) *wc->cp++;
+		else
+			wc->cp += n ? n : 1;
 		return wct;
 	} else {
 		return End;
@@ -756,9 +755,10 @@ wconv_nextutf8(WConv *wc)
 static WChar (*const wconv_nextfns[3])(WConv *) = { &wconv_nextbyte, &wconv_nextmbtowc, &wconv_nextutf8 };
 
 static void
-wconv_construct(WConv *wc, WConv_Encoding e, const char *bp, const char *ep)
+wconv_construct(WConv *wc, WConv_Encoding e, size_t mbmax, const char *bp, const char *ep)
 {
 	wc->nextfn = wconv_nextfns[(int) e];
+	wc->mbmax = mbmax;
 	wc->bp = bp;
 	wc->ep = ep;
 	wc->cp = bp;
@@ -766,9 +766,9 @@ wconv_construct(WConv *wc, WConv_Encoding e, const char *bp, const char *ep)
 }
 
 static void
-wconv_constructz(WConv *wc, WConv_Encoding e, const char *bp)
+wconv_constructz(WConv *wc, WConv_Encoding e, size_t mbmax, const char *bp)
 {
-	wconv_construct(wc, e, bp, bp + strlen(bp));
+	wconv_construct(wc, e, mbmax, bp, bp + strlen(bp));
 }
 
 static WChar
@@ -833,9 +833,10 @@ struct Compile {
 	WConv wconv;
 	WChar wc;
 	jmp_buf errjmp;
-	CSets csets;
 	NodePool *np;
-	CSet *fc;
+	CSets csets;
+	QSet firsts;
+	CSet *firstcset;
 	size_t dot;
 	size_t esc_s;
 	size_t esc_S;
@@ -1288,6 +1289,7 @@ struct Scratch {
 typedef struct Regexp Regexp;
 struct Regexp {
 	WConv_Encoding enc;
+	size_t mbmax;
 	minrx_result_t err;
 	CSets csets;
 	const Node *nodes;
@@ -1527,7 +1529,8 @@ minraise(Compile *c, Subexp *lhp)
 		case MinB:
 		case MinL:
 		case MinR:
-			maxlevel = MAX(maxlevel, ++n->node.args[0]);
+			++n->node.args[0];
+			maxlevel = MAX(maxlevel, n->node.args[0]);
 			break;
 		default:
 			;
@@ -1637,7 +1640,7 @@ rep(Compile *c, bool nested, NInt nstk)
 				if (c->wc == End)
 					cerr(c, MINRX_REG_EBRACE);
 				NInt m, n;
-				if (!num(c, &m, &c->wc))
+				if (!num(c, &m, &c->wc) || m == (NInt) -1)
 					cerr(c, MINRX_REG_BADBR);
 				if (c->wc == L'}') {
 					if ((c->flags & MINRX_REG_MINDISABLE) == 0 && (c->wc = wconv_nextchr(&c->wconv)) == L'?')
@@ -1660,7 +1663,7 @@ rep(Compile *c, bool nested, NInt nstk)
 					lh = mkrep_braces(c, minimal ? minimize(c, lh, nstk) : lh, m, -1, nstk);
 					goto comout;
 				}
-				if (!num(c, &n, &c->wc))
+				if (!num(c, &n, &c->wc) || n == (NInt) -1)
 					cerr(c, MINRX_REG_BADBR);
 				if (c->wc == End)
 					cerr(c, MINRX_REG_EBRACE);
@@ -1778,7 +1781,7 @@ chr(Compile *c, bool nested, NInt nstk)
 			if (c->esc_s == (size_t) -1) {
 				c->esc_s = csets_size(&c->csets);
 				WConv wconv;
-				wconv_constructz(&wconv, c->enc, "[:space:]]");
+				wconv_constructz(&wconv, c->enc, c->wconv.mbmax, "[:space:]]");
 				csets_emplace_back(c, c->enc);
 				cset_parse(c, csets_back(&c->csets), c->flags, c->enc, &wconv);
 			}
@@ -1790,7 +1793,7 @@ chr(Compile *c, bool nested, NInt nstk)
 			if (c->esc_S == (size_t) -1) {
 				c->esc_S = csets_size(&c->csets);
 				WConv wconv;
-				wconv_constructz(&wconv, c->enc, "^[:space:]]");
+				wconv_constructz(&wconv, c->enc, c->wconv.mbmax, "^[:space:]]");
 				csets_emplace_back(c, c->enc);
 				cset_parse(c, csets_back(&c->csets), c->flags, c->enc, &wconv);
 			}
@@ -1802,7 +1805,7 @@ chr(Compile *c, bool nested, NInt nstk)
 			if (c->esc_w == (size_t) -1) {
 				c->esc_w = csets_size(&c->csets);
 				WConv wconv;
-				wconv_constructz(&wconv, c->enc, "[:alnum:]_]");
+				wconv_constructz(&wconv, c->enc, c->wconv.mbmax, "[:alnum:]_]");
 				csets_emplace_back(c, c->enc);
 				cset_parse(c, csets_back(&c->csets), c->flags, c->enc, &wconv);
 			}
@@ -1814,7 +1817,7 @@ chr(Compile *c, bool nested, NInt nstk)
 			if (c->esc_W == (size_t) -1) {
 				c->esc_W = csets_size(&c->csets);
 				WConv wconv;
-				wconv_constructz(&wconv, c->enc, "^[:alnum:]_]");
+				wconv_constructz(&wconv, c->enc, c->wconv.mbmax, "^[:alnum:]_]");
 				csets_emplace_back(c, c->enc);
 				cset_parse(c, csets_back(&c->csets), c->flags, c->enc, &wconv);
 			}
@@ -1864,17 +1867,17 @@ firstinsert(QSet *q, QSet *v, NInt n)
 	}
 }
 
-static CSet *
+static bool
 firstclosure(Compile *c, const Node *nodes, NInt nnode)
 {
 	if (nnode == 0)
-		return (CSet *) NULL;
-	QSet epsq, epsv, firsts;
+		return false;
+	QSet epsq, epsv;
 	if (!qset_construct(&epsq, nnode) || !qset_construct(&epsv, nnode)) {
 		qset_destruct(&epsq);
 		cerr(c, MINRX_REG_ESPACE);
 	}
-	if (!qset_construct(&firsts, nnode)) {
+	if (!qset_construct(&c->firsts, nnode)) {
 		qset_destruct(&epsq);
 		qset_destruct(&epsv);
 		cerr(c, MINRX_REG_ESPACE);
@@ -1887,15 +1890,15 @@ firstclosure(Compile *c, const Node *nodes, NInt nnode)
 			NInt k = qset_remove(&epsq);
 			const Node *np = &nodes[k];
 			if (np->type <= Cset)	// unsigned comparison rejects illegal input bytes
-				qset_insert(&firsts, k);
+				qset_insert(&c->firsts, k);
 			else
 				switch (np->type) {
 				case Exit:
 				fail:
-					qset_destruct(&firsts);
+					qset_destruct(&c->firsts);
 					qset_destruct(&epsv);
 					qset_destruct(&epsq);
-					return (CSet *) NULL;
+					return false;
 				case Fork:
 					do {
 						firstinsert(&epsq, &epsv, k + 1);
@@ -1925,14 +1928,16 @@ firstclosure(Compile *c, const Node *nodes, NInt nnode)
 					break;
 				}
 		} while (!qset_empty(&epsq));
-		if (qset_empty(&firsts))
+		if (qset_empty(&c->firsts))
 			c->anchored = true;
 	}
-	CSet *cs = c->fc = (CSet *) malloc(sizeof (CSet));
+	qset_destruct(&epsq);
+	qset_destruct(&epsv);
+	CSet *cs = c->firstcset = (CSet *) malloc(sizeof (CSet));
 	if (cs) {
 		cset_construct(c, cs, c->enc);
-		while (!qset_empty(&firsts)) {
-			NInt k = qset_remove(&firsts);
+		while (!qset_empty(&c->firsts)) {
+			NInt k = qset_remove(&c->firsts);
 			NInt t = nodes[k].type;
 			if (t <= WCharMax)
 				cset_set(c, cs, t);
@@ -1940,20 +1945,10 @@ firstclosure(Compile *c, const Node *nodes, NInt nnode)
 				cset_merge(c, cs, csets_aref(&c->csets, nodes[k].args[0]));
 		}
 	}
-	qset_destruct(&firsts);
-	qset_destruct(&epsv);
-	qset_destruct(&epsq);
+	qset_destruct(&c->firsts);
 	if (!cs)
 		cerr(c, MINRX_REG_ESPACE);
-	return cs;
-}
-
-static bool
-firstbytes(Compile *c, FirstBytes *fb, int32_t *fu, WConv_Encoding e, const CSet *firstcset)
-{
-	if (!firstcset)
-		return false;
-	return cset_firstbytes(c, firstcset, fb, fu, e);
+	return true;
 }
 
 static Regexp *
@@ -1964,6 +1959,7 @@ compile(Compile *c)
 	if (!r)
 		return r;	// caller will know to return MINRX_REG_ESPACE in this case
 	r->enc = c->enc;
+	r->mbmax = c->wconv.mbmax;
 	r->err = MINRX_REG_SUCCESS;
 	csets_construct(&r->csets);
 	r->nodes = NULL;
@@ -1978,6 +1974,7 @@ compile(Compile *c)
 	r->anchored = false;
 	scratch_init(&r->scratch);
 	int err;
+	Node *volatile nodesv = (Node *) NULL;
 	if ((err = setjmp(c->errjmp)) != 0) {
 		c = vc, r = vr;
 		for (NodePool *p = c->np, *q; p; p = q) {
@@ -1985,9 +1982,11 @@ compile(Compile *c)
 			free((void *) p);
 		}
 		csets_clear(&c->csets);
-		if (c->fc) {
-			cset_destruct(c->fc);
-			free((void *) c->fc);
+		qset_destruct(&c->firsts);
+		free((void *) nodesv);
+		if (c->firstcset) {
+			cset_destruct(c->firstcset);
+			free((void *) c->firstcset);
 		}
 		r->err = (minrx_result_t) err;
 		return vr;
@@ -2000,7 +1999,7 @@ compile(Compile *c)
 	}
 	Subexp lh = alt(c, false, 0);
 	nodelist_emplace_final(c, &lh.nodes, Exit, 0, 0, 0);
-	if (!(nodes = (Node *) malloc(lh.nodes.size * sizeof (Node))))
+	if (!(nodesv = nodes = (Node *) malloc(lh.nodes.size * sizeof (Node))))
 		cerr(c, MINRX_REG_ESPACE);
 	if (c->nmin > 0)
 		for (ListNode *l = lh.nodes.first; l; l = l->next)
@@ -2012,14 +2011,22 @@ compile(Compile *c)
 		free((void *) p);
 	}
 	c->np = (NodePool *) NULL;
+	if (firstclosure(c, nodes, nnode))
+		r->firstvalid = cset_firstbytes(c, c->firstcset, &r->firstbytes, &r->firstunique, c->enc);
+	else
+		r->firstvalid = false;
+	for (size_t i = 0; i < c->csets.count; i++) {
+		int err = charset_finalize(c->csets.data[i].charset);
+		if (err != CSET_SUCCESS)
+			cserr(c, err);
+	}
 	r->csets = c->csets;
 	r->nodes = nodes;
 	r->nnode = nnode;
 	r->nmin = c->nmin;
 	r->nstk = lh.maxstk;
 	r->nsub = c->nsub + 1;
-	r->firstcset = firstclosure(c, nodes, nnode);
-	r->firstvalid = firstbytes(c, &r->firstbytes, &r->firstunique, c->enc, r->firstcset);
+	r->firstcset = c->firstcset;
 	r->anchored = c->anchored;
 	return r;
 }
@@ -2063,7 +2070,7 @@ execute_construct(Execute *e, Regexp *r, minrx_regexec_flags_t flags, const char
 	e->nestoff = e->minvoff + e->minvcnt;
 	e->gen = 0;
 	e->off = 0;
-	wconv_construct(&e->wconv, r->enc, bp, ep);
+	wconv_construct(&e->wconv, r->enc, r->mbmax, bp, ep);
 	cowvec_allocator_construct(&e->allocator, e->nestoff + r->nmin);
 	cowvec_construct(&e->best, (COWVec_Allocator *) NULL);
 	e->bestmincount = 0;
@@ -2439,7 +2446,7 @@ execute_epsclosure(Execute *e, QVec *ncsv, WChar wcnext)
 #define WCNEXT(E, WCN) ((E)->wcprev = (WCN), (E)->off = wconv_off(&(E)->wconv), (WCN) = wconv_nextchr(&(E)->wconv))
 
 static int
-execute(Execute *e, size_t nm, minrx_regmatch_t *rm)
+execute(Execute *e, WChar wcnext, size_t nm, minrx_regmatch_t *rm)
 {
 	QVec *mcsvs = e->mcsv;
 	NState nsinit;
@@ -2450,26 +2457,6 @@ execute(Execute *e, size_t nm, minrx_regmatch_t *rm)
 		return err;
 	}
 	nstate_construct(&nsinit, &e->allocator);		// real construction
-	WChar wcnext = End;
-	WCNEXT(e, wcnext);
-	if (e->wconv.ep > e->wconv.bp && (e->flags & MINRX_REG_RESUME) != 0 && rm && rm[0].rm_eo > 0) {
-		ptrdiff_t o = MIN(rm[0].rm_eo, e->wconv.ep - e->wconv.bp);
-		switch (e->r->enc) {
-		case Byte:
-			e->wconv.cp = e->wconv.bp + o - 1;
-			WCNEXT(e, wcnext);
-			break;
-		case UTF8:
-			e->wconv.cp = e->wconv.bp + o - MIN(o, 8);
-			WCNEXT(e, wcnext);
-			break;
-		default:
-			/* MBtoWC requires scan from start due to possible shift states */
-			break;
-		}
-		while (wcnext != End && (ptrdiff_t) e->off < o)
-			WCNEXT(e, wcnext);
-	}
 	/* n.b. regcomp() disables rapid skip-ahead if the encoding is not Byte or UTF8 */
 	if ((e->flags & MINRX_REG_NOFIRSTBYTES) == 0 && e->r->firstvalid && !cset_test(&*e->r->firstcset, wcnext)) {
 	zoom:
@@ -2489,9 +2476,9 @@ execute(Execute *e, size_t nm, minrx_regmatch_t *rm)
 		if (cp != e->wconv.cp) {
 			if (e->r->enc == UTF8) {
 				const char *bp = cp;
-				while (bp != e->wconv.cp && cp - bp < 8 && (unsigned char) *--bp >= 0x80)
+				while (bp != e->wconv.cp && cp - bp < 8 && ((unsigned char) *--bp & 0xC0) == 0x80)
 					;
-				e->wconv.cp = (unsigned char) *bp >= 0x80 ? cp - 1 : bp;
+				e->wconv.cp = ((unsigned char) *bp & 0xC0) == 0x80 ? cp - 1 : bp;
 			} else {
 				e->wconv.cp = cp - 1;
 			}
@@ -2671,15 +2658,13 @@ nosub_execute_epsclosure(Execute *e, QVec *ncsv, WChar wcnext)
 }
 
 static int
-nosub_execute(Execute *e)
+nosub_execute(Execute *e, WChar wcnext)
 {
 	QVec *mcsvs = e->mcsv;
 	qset_clear(e->epsq);
 	qvec_clear(e->epsv);
 	qvec_clear(&mcsvs[0]);
 	qvec_clear(&mcsvs[1]);
-	WChar wcnext = End;
-	WCNEXT(e, wcnext);
 	if ((e->flags & MINRX_REG_NOFIRSTBYTES) == 0 && e->r->firstvalid && !cset_test(&*e->r->firstcset, wcnext)) {
 	zoom:
 		/* empty statement after label */ ;
@@ -2698,9 +2683,9 @@ nosub_execute(Execute *e)
 		if (cp != e->wconv.cp) {
 			if (e->r->enc == UTF8) {
 				const char *bp = cp;
-				while (bp != e->wconv.cp && cp - bp < 8 && (unsigned char) *--bp >= 0x80)
+				while (bp != e->wconv.cp && cp - bp < 8 && ((unsigned char) *--bp & 0xC0) == 0x80)
 					;
-				e->wconv.cp = (unsigned char) *bp >= 0x80 ? cp - 1 : bp;
+				e->wconv.cp = ((unsigned char) *bp & 0xC0) == 0x80 ? cp - 1 : bp;
 			} else {
 				e->wconv.cp = cp - 1;
 			}
@@ -2768,17 +2753,21 @@ minrx_regncomp(minrx_regex_t *rx, size_t ns, const char *s, int flags)
 {
 	WConv_Encoding enc = MBtoWC;
 	char *loc = setlocale(LC_CTYPE, (const char *) NULL);
+	size_t mbmax = MB_CUR_MAX;
 	if ((strcmp(loc, "C") == 0 || strcmp(loc, "POSIX") == 0 ||
-		(flags & MINRX_REG_NATIVE1B) != 0) && MB_CUR_MAX == 1)
+		(flags & MINRX_REG_NATIVE1B) != 0) && mbmax == 1)
 		enc = Byte;
 	else if (strcmp(nl_langinfo(CODESET), "UTF-8") == 0)
 		enc = UTF8;
 	Compile c;
 	c.flags = (minrx_regcomp_flags_t) flags;
 	c.enc = enc;
-	wconv_construct(&c.wconv, enc, s, s + ns);
+	wconv_construct(&c.wconv, enc, mbmax, s, s + ns);
 	c.wc = wconv_nextchr(&c.wconv);
+	c.np = (NodePool *) NULL;
 	csets_construct(&c.csets);
+	c.firsts.bitsfree = (uint64_t *) NULL;
+	c.firstcset = (CSet *) NULL;
 	c.dot = -1;
 	c.esc_s = -1;
 	c.esc_S = -1;
@@ -2786,8 +2775,6 @@ minrx_regncomp(minrx_regex_t *rx, size_t ns, const char *s, int flags)
 	c.esc_W = -1;
 	c.nmin = 0;
 	c.nsub = 0;
-	c.np = (NodePool *) NULL;
-	c.fc = (CSet *) NULL;
 	c.anchored = false;
 	Regexp *r = compile(&c);
 	if (!r)
@@ -2805,7 +2792,27 @@ minrx_regnexec(minrx_regex_t *rx, size_t ns, const char *s, size_t nm, minrx_reg
 	Execute e;
 	if (!execute_construct(&e, r, (minrx_regexec_flags_t) flags, s, s + ns))
 		return MINRX_REG_ESPACE;
-	int ret = ((rx->re_compflags & MINRX_REG_NOSUB) == 0 && nm != 0) ? execute(&e, nm, rm) : nosub_execute(&e);
+	WChar wcnext = End;
+	WCNEXT(&e, wcnext);
+	if (e.wconv.ep > e.wconv.bp && (e.flags & MINRX_REG_RESUME) != 0 && rm && rm[0].rm_eo > 0) {
+		ptrdiff_t o = MIN(rm[0].rm_eo, e.wconv.ep - e.wconv.bp);
+		switch (e.r->enc) {
+		case Byte:
+			e.wconv.cp = e.wconv.bp + o - 1;
+			WCNEXT(&e, wcnext);
+			break;
+		case UTF8:
+			e.wconv.cp = e.wconv.bp + o - MIN(o, 8);
+			WCNEXT(&e, wcnext);
+			break;
+		default:
+			/* MBtoWC requires scan from start due to possible shift states */
+			break;
+		}
+		while (wcnext != End && (ptrdiff_t) e.off < o)
+			WCNEXT(&e, wcnext);
+	}
+	int ret = ((rx->re_compflags & MINRX_REG_NOSUB) == 0 && nm != 0) ? execute(&e, wcnext, nm, rm) : nosub_execute(&e, wcnext);
 	execute_destruct(&e, ret == MINRX_REG_SUCCESS || ret == MINRX_REG_NOMATCH);
 	return ret;
 }
