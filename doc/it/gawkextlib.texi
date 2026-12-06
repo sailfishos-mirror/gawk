@@ -1,0 +1,100 @@
+@cindex estensioni @subentry caricabili @subentry Progetto @code{gawkextlib}
+
+@cindex @code{gawkextlib} (Progetto)
+@cindex progetto @subentry @code{gawkextlib}
+Il progetto @uref{https://sourceforge.net/projects/gawkextlib/, @code{gawkextlib}}
+fornisce varie estensioni per @command{gawk}, compresa una per
+l'elaborazione dei file XML.  Questa è un'evoluzione del progetto noto come
+@command{xgawk} (XML @command{gawk}).
+
+Ci sono parecchie estensioni.  La lista delle estensioni disponibili,
+accompagnata dalla relativa documentazione completa, si può visualizzare
+nel sito web di
+@uref{https://gawkextlib.sourceforge.net/, @code{gawkextlib}}.
+
+Alcune delle estensioni più interessanti sono:
+
+@itemize @bullet
+@item
+Estensione @code{abort}.  Consente di uscire immediatamente dal programma
+@command{awk} senza eseguire le regole @code{END}.
+
+@item
+Estensione @code{json}.
+Permette di serializzare un vettore multidimensionale trasformandolo in
+una stringa in formato JSON (JavaScript Object Notation), di effettuare
+l'operazione inversa, de-serializzando una stringa JSON, generando
+un vettore @command{gawk}.
+
+@item
+Estensione @code{mbs}.
+Fornisce parecchie funzioni che permettono di lavorare sui byte che
+compongono una stringa, invece che lavorare sui caratteri della stessa.
+
+@item
+Estensione libreria MPFR.
+Fornisce accesso a varie funzioni MPFR non previste dal supporto nativo
+di MPFR disponibile in @command{gawk}.
+
+@item
+Estensione Select.  Fornisce delle funzionalità, appoggiandosi sulla
+chiamata di sistema @code{select()}.
+
+@item
+Estensione analizzatore XML, usando la libreria di analisi XML
+@uref{https://expat.sourceforge.net, Expat}.
+@end itemize
+
+@cindex @command{git} (comando di utilità)
+@cindex comando di utilità @subentry @command{git}
+Si può scaricare il codice del progetto @code{gawkextlib}
+usando il codice sorgente mantenuto tramite
+@uref{https://git-scm.com, Git}.
+Il comando per farlo è il seguente:
+
+@example
+git clone git://git.code.sf.net/p/gawkextlib/code gawkextlib-code
+@end example
+
+@cindex RapidJson @subentry libreria per analizzare JSON
+@cindex JSON @subentry RapidJson @subentry libreria per analizzare
+Occorre che sia installata la libreria di analisi JSON
+@uref{https://www.rapidjson.org, RapidJson}
+per poter generare e usare l'estensione @code{json}.
+
+@cindex Expat @subentry libreria per analizzare XML
+@cindex XML @subentry Expat @subentry libreria per analizzare
+Per poter compilare e usare l'estensione XML, è necessario installare
+la libreria di analisi XML @uref{https://expat.sourceforge.net, Expat}.
+
+Inoltre, è necessario installare gli strumenti GNU Autotools
+(@uref{https://www.gnu.org/software/autoconf, Autoconf},
+@uref{https://www.gnu.org/software/automake, Automake},
+@uref{https://www.gnu.org/software/libtool, Libtool}
+e
+@uref{https://www.gnu.org/software/gettext, GNU @command{gettext}}).
+
+Una semplice procedura per compilare e testare @code{gawkextlib} è la seguente.
+Dapprima, occorre compilare e installare @command{gawk}:
+
+@example
+cd .../percorso/del/sorgente/gawk
+./configure --prefix=/tmp/newgawk   @ii{Installa in /tmp/newgawk per ora}
+make && make check                  @ii{Compila e controlla che tutto sia a posto}
+make install                        @ii{Installa gawk}
+@end example
+
+Poi, dal sito @url{https://sourceforge.net/projects/gawkextlib/files} si deve
+scaricare @code{gawkextlib} e le estensioni che si vogliono installare.
+Il file @file{README} del sito spiega come compilare il codice.  Se si è
+installato @command{gawk} in una posizione non-standard, occorre
+specificare @samp{./configure --with-gawk=@var{/percorso/del/programma/gawk}}
+per far sì che venga trovato.
+Può essere necessario usare il comando di utilità @command{sudo}
+per installare sia @command{gawk} che @code{gawkextlib}, a seconda di come
+funziona il sistema su cui si lavora.
+
+Chi scrive un'estensione e desidera condividerla con altri utenti
+@command{gawk}, può prendere in considerazione l'idea di farlo attraverso
+il progetto @code{gawkextlib}.
+Vedere il sito web del progetto per maggiori informazioni.
