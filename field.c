@@ -1550,6 +1550,7 @@ choose_fs_function:
 	buf[0] = '\0';
 	default_FS = false;
 	fs = force_string(FS_node->var_value);
+	(void) force_wstring(fs);
 
 	if (! do_posix && fs->stlen == 0) {
 		static bool warned = false;
@@ -1561,6 +1562,11 @@ choose_fs_function:
 			lintwarn(_("null string for `FS' is a gawk extension"));
 		}
 	} else if (fs->stlen > 1 || (fs->flags & REGEX) != 0) {
+		if (fs->wstlen == 1 && RS_is_null) {
+			// it's a single character, need to have newline match also
+			sprintf(buf, "%.*s|\n", fs->stlen, fs->stptr);
+		}
+
 		set_parser(re_parse_field);
 	} else if (RS_is_null) {
 		/* we know that fs->stlen <= 1 */
