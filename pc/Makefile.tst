@@ -177,6 +177,7 @@ BASIC_TESTS = \
 	exitval3 fcall_exit \
 	fcall_exit2 fieldassign fieldindex fldchg fldchgnf fldterm fmtmix fnamedat \
 	fnarray fnarray2 fnaryscl fnasgnm fnmisc fordel forref forsimp fsbs fscaret \
+	fsonemb \
 	fsnul1 fsrs fsspcoln fstabplus funsemnl funsmnam funstack \
 	getline getline2 getline3 getline4 getline5 getlnbuf getlnfa getnr2tb \
 	getnr2tm greek-equiv greek-utf gsubasgn gsubnulli18n gsubtest gsubtst2 \
@@ -348,6 +349,7 @@ NEED_LOCALE_C = \
 NEED_LOCALE_EN = \
 	mbprintf5 \
 	commas2 \
+	fsonemb \
 	backbigs1 backsmalls1 backsmalls2 case-check commas concat4 dfamb1 greek-equiv \
 	greek-utf gsubnulli18n ignrcas2 lc_num1 mbfw1 mbprintf1 mbprintf3 mbprintf4 \
 	mbstr1 mbstr2 mtchi18n2 posix_compare printhuge reint2 rri1 subamp subi18n \
@@ -1757,6 +1759,12 @@ fsbs:
 fscaret:
 	@echo $@; $(CHCP) $(ORIGCP)
 	@-AWKPATH="$(srcdir)" $(AWK) -f $@.awk  < "$(srcdir)"/$@.in >_$@ 2>&1 || echo EXIT CODE: $$? >>_$@
+	@-$(srcdir)/checkmany.sh "$@" "$(srcdir)"
+
+fsonemb:
+	@echo $@; $(CHCP) $(ORIGCP)
+	@-[ -z "$$GAWKLOCALE" ] && GAWKLOCALE=ENU_USA; export GAWKLOCALE; $(CHCP) 65001; \
+	AWKPATH="$(srcdir)" $(AWK) -f $@.awk  < "$(srcdir)"/$@.in >_$@ 2>&1 || echo EXIT CODE: $$? >>_$@
 	@-$(srcdir)/checkmany.sh "$@" "$(srcdir)"
 
 fsnul1:
