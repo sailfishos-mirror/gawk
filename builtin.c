@@ -2820,7 +2820,7 @@ done:
 #if ENABLE_NLS && defined(LC_MESSAGES) && HAVE_DCGETTEXT
 
 static int
-localecategory_from_argument(NODE *t)
+localecategory_from_argument(const char *func, NODE *t)
 {
 	static const struct category_table {
 		int val;
@@ -2879,7 +2879,7 @@ localecategory_from_argument(NODE *t)
 		}
 		str_restore(t, save);
 		if (lc_cat == -1)	/* not there */
-			fatal(_("dcgettext: `%s' is not a valid locale category"), category);
+			fatal(_("%s: `%s' is not a valid locale category"), func, category);
 
 		return lc_cat;
 	} else
@@ -2907,23 +2907,22 @@ do_dcgettext(int nargs)
 
 	check_args_min_max(nargs, "dcgettext", 1, 3);
 
-#if ENABLE_NLS && defined(LC_MESSAGES) && HAVE_DCGETTEXT
-	int lc_cat;
-	char *domain;
-	char save1 = '\0', save2 = '\0';
-
-
 	static bool warned = false;
 	if (! warned) {
 		warned = true;
 		warning(_("%s is deprecated and will be removed in the next major release"), "dcgettext");
 	}
 
+#if ENABLE_NLS && defined(LC_MESSAGES) && HAVE_DCGETTEXT
+	int lc_cat;
+	char *domain;
+	char save1 = '\0', save2 = '\0';
+
 	if (nargs == 3) {	/* third argument */
 		tmp = POP_STRING();
 		if (do_lint && (fixtype(tmp)->flags & STRING) == 0)
 			lintwarn(_("%s: received non-string third argument"), "dcgettext");
-		lc_cat = localecategory_from_argument(tmp);
+		lc_cat = localecategory_from_argument("dcgettext", tmp);
 		DEREF(tmp);
 	} else
 		lc_cat = LC_MESSAGES;
@@ -2971,6 +2970,7 @@ do_dcgettext(int nargs)
 #endif
 	NODE *ret = make_string(the_result, reslen);
 	DEREF(t1);
+
 	return ret;
 }
 
@@ -2987,23 +2987,23 @@ do_dcngettext(int nargs)
 
 	check_args_min_max(nargs, "dcngettext", 3, 5);
 
-#if ENABLE_NLS && defined(LC_MESSAGES) && HAVE_DCGETTEXT
-	int lc_cat;
-	char *domain;
-	char save = '\0', save1 = '\0', save2 = '\0';
-	bool saved_end = false;
-
 	static bool warned = false;
 	if (! warned) {
 		warned = true;
 		warning(_("%s is deprecated and will be removed in the next major release"), "dcngettext");
 	}
 
+#if ENABLE_NLS && defined(LC_MESSAGES) && HAVE_DCGETTEXT
+	int lc_cat;
+	char *domain;
+	char save = '\0', save1 = '\0', save2 = '\0';
+	bool saved_end = false;
+
 	if (nargs == 5) {	/* fifth argument */
 		tmp = POP_STRING();
 		if (do_lint && (fixtype(tmp)->flags & STRING) == 0)
 			lintwarn(_("%s: received non-string fifth argument"), "dcngettext");
-		lc_cat = localecategory_from_argument(tmp);
+		lc_cat = localecategory_from_argument("dcngettext", tmp);
 		DEREF(tmp);
 	} else
 		lc_cat = LC_MESSAGES;
@@ -3072,6 +3072,7 @@ do_dcngettext(int nargs)
 #endif
 	DEREF(t1);
 	DEREF(t2);
+
 	return make_string(the_result, reslen);
 }
 
@@ -3094,6 +3095,15 @@ do_bindtextdomain(int nargs)
 	const char *the_result;
 
 	check_args_min_max(nargs, "bindtextdomain", 1, 2);
+
+	// This message is purposely not translated, since we're
+	// about to call bindtextdomain(), and if it were, things
+	// would not work correctly.
+	static bool warned = false;
+	if (! warned) {
+		warned = true;
+		warning("%s is deprecated and will be removed in the next major release", "bindtextdomain");
+	}
 
 	t1 = t2 = NULL;
 	/* set defaults */
@@ -3121,14 +3131,6 @@ do_bindtextdomain(int nargs)
 	the_result = bindtextdomain(domain, directory);
 	if (the_result == NULL)
 		the_result = "";
-
-	// Do this *after* bindtextdomain() is called.
-	// Otherwise, things don't work.
-	static bool warned = false;
-	if (! warned) {
-		warned = true;
-		warning(_("%s is deprecated and will be removed in the next major release"), "bindtextdomain");
-	}
 
 	if (directory)
 		str_restore(t1, save1);
