@@ -1332,7 +1332,8 @@ case_value
 	  }
 	| '+' YNUMBER    %prec UNARY
 	  {
-		NODE *n = $2->lasti->memory;
+		NODE *n = $2->memory;
+		(void) force_number(n);
 		bcfree($1);
 		add_sign_to_num(n, '+');
 		$$ = $2;

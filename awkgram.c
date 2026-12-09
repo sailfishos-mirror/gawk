@@ -963,20 +963,20 @@ static const yytype_int16 yyrline[] =
      636,   641,   648,   648,   755,   806,   856,   982,  1004,  1025,
     1035,  1042,  1049,  1060,  1073,  1091,  1090,  1107,  1125,  1125,
     1234,  1234,  1267,  1275,  1276,  1282,  1283,  1290,  1295,  1308,
-    1323,  1325,  1333,  1340,  1342,  1350,  1359,  1361,  1370,  1371,
-    1379,  1384,  1384,  1397,  1404,  1417,  1421,  1443,  1444,  1450,
-    1451,  1460,  1461,  1466,  1471,  1488,  1490,  1492,  1499,  1500,
-    1506,  1507,  1512,  1514,  1521,  1523,  1531,  1536,  1547,  1548,
-    1553,  1555,  1562,  1564,  1572,  1577,  1587,  1588,  1593,  1594,
-    1599,  1606,  1610,  1612,  1614,  1627,  1644,  1651,  1658,  1660,
-    1665,  1667,  1669,  1677,  1679,  1684,  1686,  1691,  1693,  1695,
-    1752,  1754,  1756,  1758,  1760,  1762,  1764,  1766,  1780,  1785,
-    1790,  1809,  1815,  1817,  1819,  1821,  1823,  1825,  1830,  1834,
-    1866,  1874,  1880,  1886,  1899,  1900,  1901,  1906,  1911,  1915,
-    1919,  1934,  1955,  1960,  1997,  2034,  2035,  2041,  2042,  2047,
-    2049,  2056,  2073,  2090,  2092,  2099,  2104,  2110,  2122,  2134,
-    2143,  2147,  2152,  2156,  2160,  2164,  2169,  2170,  2174,  2178,
-    2182
+    1323,  1325,  1333,  1341,  1343,  1351,  1360,  1362,  1371,  1372,
+    1380,  1385,  1385,  1398,  1405,  1418,  1422,  1444,  1445,  1451,
+    1452,  1461,  1462,  1467,  1472,  1489,  1491,  1493,  1500,  1501,
+    1507,  1508,  1513,  1515,  1522,  1524,  1532,  1537,  1548,  1549,
+    1554,  1556,  1563,  1565,  1573,  1578,  1588,  1589,  1594,  1595,
+    1600,  1607,  1611,  1613,  1615,  1628,  1645,  1652,  1659,  1661,
+    1666,  1668,  1670,  1678,  1680,  1685,  1687,  1692,  1694,  1696,
+    1753,  1755,  1757,  1759,  1761,  1763,  1765,  1767,  1781,  1786,
+    1791,  1810,  1816,  1818,  1820,  1822,  1824,  1826,  1831,  1835,
+    1867,  1875,  1881,  1887,  1900,  1901,  1902,  1907,  1912,  1916,
+    1920,  1935,  1956,  1961,  1998,  2035,  2036,  2042,  2043,  2048,
+    2050,  2057,  2074,  2091,  2093,  2100,  2105,  2111,  2123,  2135,
+    2144,  2148,  2153,  2157,  2161,  2165,  2170,  2171,  2175,  2179,
+    2183
 };
 #endif
 
@@ -3303,22 +3303,23 @@ regular_print:
   case 82: /* case_value: '+' YNUMBER  */
 #line 1334 "awkgram.y"
           {
-		NODE *n = yyvsp[0]->lasti->memory;
+		NODE *n = yyvsp[0]->memory;
+		(void) force_number(n);
 		bcfree(yyvsp[-1]);
 		add_sign_to_num(n, '+');
 		yyval = yyvsp[0];
 	  }
-#line 3312 "awkgram.c"
+#line 3313 "awkgram.c"
     break;
 
   case 83: /* case_value: YSTRING  */
-#line 1341 "awkgram.y"
+#line 1342 "awkgram.y"
           {	yyval = yyvsp[0]; }
-#line 3318 "awkgram.c"
+#line 3319 "awkgram.c"
     break;
 
   case 84: /* case_value: regexp  */
-#line 1343 "awkgram.y"
+#line 1344 "awkgram.y"
           {
 		if (yyvsp[0]->memory->type == Node_regex)
 			yyvsp[0]->opcode = Op_push_re;
@@ -3326,57 +3327,57 @@ regular_print:
 			yyvsp[0]->opcode = Op_push;
 		yyval = yyvsp[0];
 	  }
-#line 3330 "awkgram.c"
+#line 3331 "awkgram.c"
     break;
 
   case 85: /* case_value: typed_regexp  */
-#line 1351 "awkgram.y"
+#line 1352 "awkgram.y"
           {
 		assert((yyvsp[0]->memory->flags & REGEX) == REGEX);
 		yyvsp[0]->opcode = Op_push_re;
 		yyval = yyvsp[0];
 	  }
-#line 3340 "awkgram.c"
+#line 3341 "awkgram.c"
     break;
 
   case 86: /* print: LEX_PRINT  */
-#line 1360 "awkgram.y"
+#line 1361 "awkgram.y"
           { yyval = yyvsp[0]; }
-#line 3346 "awkgram.c"
+#line 3347 "awkgram.c"
     break;
 
   case 87: /* print: LEX_PRINTF  */
-#line 1362 "awkgram.y"
+#line 1363 "awkgram.y"
           { yyval = yyvsp[0]; }
-#line 3352 "awkgram.c"
+#line 3353 "awkgram.c"
     break;
 
   case 89: /* print_expression_list: '(' expression_list r_paren  */
-#line 1372 "awkgram.y"
+#line 1373 "awkgram.y"
           {
 		yyval = yyvsp[-1];
 	  }
-#line 3360 "awkgram.c"
+#line 3361 "awkgram.c"
     break;
 
   case 90: /* output_redir: %empty  */
-#line 1379 "awkgram.y"
+#line 1380 "awkgram.y"
           {
 		in_print = false;
 		in_parens = 0;
 		yyval = NULL;
 	  }
-#line 3370 "awkgram.c"
+#line 3371 "awkgram.c"
     break;
 
   case 91: /* $@7: %empty  */
-#line 1384 "awkgram.y"
+#line 1385 "awkgram.y"
                  { in_print = false; in_parens = 0; }
-#line 3376 "awkgram.c"
+#line 3377 "awkgram.c"
     break;
 
   case 92: /* output_redir: IO_OUT $@7 common_exp  */
-#line 1385 "awkgram.y"
+#line 1386 "awkgram.y"
           {
 		if (yyvsp[-2]->redir_type == redirect_twoway
 		    	&& yyvsp[0]->lasti->opcode == Op_K_getline_redir
@@ -3386,22 +3387,22 @@ regular_print:
 			lintwarn(_("concatenation as I/O `>' redirection target is ambiguous"));
 		yyval = list_prepend(yyvsp[0], yyvsp[-2]);
 	  }
-#line 3390 "awkgram.c"
+#line 3391 "awkgram.c"
     break;
 
   case 93: /* if_statement: LEX_IF '(' exp r_paren opt_nls statement  */
-#line 1398 "awkgram.y"
+#line 1399 "awkgram.y"
           {
 		if (yyvsp[-1] != NULL)
 			yyvsp[-5]->comment = yyvsp[-1];
 		add_lint(yyvsp[-3], LINT_assign_in_cond);
 		yyval = mk_condition(yyvsp[-3], yyvsp[-5], yyvsp[0], NULL, NULL);
 	  }
-#line 3401 "awkgram.c"
+#line 3402 "awkgram.c"
     break;
 
   case 94: /* if_statement: LEX_IF '(' exp r_paren opt_nls statement LEX_ELSE opt_nls statement  */
-#line 1406 "awkgram.y"
+#line 1407 "awkgram.y"
           {
 		if (yyvsp[-4] != NULL)
 			yyvsp[-8]->comment = yyvsp[-4];
@@ -3410,19 +3411,19 @@ regular_print:
 		add_lint(yyvsp[-6], LINT_assign_in_cond);
 		yyval = mk_condition(yyvsp[-6], yyvsp[-8], yyvsp[-3], yyvsp[-2], yyvsp[0]);
 	  }
-#line 3414 "awkgram.c"
+#line 3415 "awkgram.c"
     break;
 
   case 95: /* nls: NEWLINE  */
-#line 1418 "awkgram.y"
+#line 1419 "awkgram.y"
           {
 		yyval = yyvsp[0];
 	  }
-#line 3422 "awkgram.c"
+#line 3423 "awkgram.c"
     break;
 
   case 96: /* nls: nls NEWLINE  */
-#line 1422 "awkgram.y"
+#line 1423 "awkgram.y"
           {
 		if (yyvsp[-1] != NULL && yyvsp[0] != NULL) {
 			if (yyvsp[-1]->memory->comment_type == EOL_COMMENT) {
@@ -3440,59 +3441,59 @@ regular_print:
 		} else
 			yyval = NULL;
 	  }
-#line 3444 "awkgram.c"
+#line 3445 "awkgram.c"
     break;
 
   case 97: /* opt_nls: %empty  */
-#line 1443 "awkgram.y"
+#line 1444 "awkgram.y"
           { yyval = NULL; }
-#line 3450 "awkgram.c"
+#line 3451 "awkgram.c"
     break;
 
   case 98: /* opt_nls: nls  */
-#line 1445 "awkgram.y"
+#line 1446 "awkgram.y"
           { yyval = yyvsp[0]; }
-#line 3456 "awkgram.c"
+#line 3457 "awkgram.c"
     break;
 
   case 99: /* input_redir: %empty  */
-#line 1450 "awkgram.y"
+#line 1451 "awkgram.y"
           { yyval = NULL; }
-#line 3462 "awkgram.c"
+#line 3463 "awkgram.c"
     break;
 
   case 100: /* input_redir: '<' simp_exp  */
-#line 1452 "awkgram.y"
+#line 1453 "awkgram.y"
           {
 		bcfree(yyvsp[-1]);
 		yyval = yyvsp[0];
 	  }
-#line 3471 "awkgram.c"
+#line 3472 "awkgram.c"
     break;
 
   case 101: /* opt_param_list: %empty  */
-#line 1460 "awkgram.y"
+#line 1461 "awkgram.y"
           { yyval = NULL; }
-#line 3477 "awkgram.c"
+#line 3478 "awkgram.c"
     break;
 
   case 102: /* opt_param_list: param_list  */
-#line 1462 "awkgram.y"
+#line 1463 "awkgram.y"
           { yyval = yyvsp[0]; }
-#line 3483 "awkgram.c"
+#line 3484 "awkgram.c"
     break;
 
   case 103: /* param_list: NAME  */
-#line 1467 "awkgram.y"
+#line 1468 "awkgram.y"
           {
 		yyvsp[0]->param_count = 0;
 		yyval = list_create(yyvsp[0]);
 	  }
-#line 3492 "awkgram.c"
+#line 3493 "awkgram.c"
     break;
 
   case 104: /* param_list: param_list comma NAME  */
-#line 1472 "awkgram.y"
+#line 1473 "awkgram.y"
           {
 		if (yyvsp[-2] != NULL && yyvsp[0] != NULL) {
 			yyvsp[0]->param_count = yyvsp[-2]->lasti->param_count + 1;
@@ -3509,76 +3510,76 @@ regular_print:
 		} else
 			yyval = NULL;
 	  }
-#line 3513 "awkgram.c"
+#line 3514 "awkgram.c"
     break;
 
   case 105: /* param_list: error  */
-#line 1489 "awkgram.y"
+#line 1490 "awkgram.y"
           { yyval = NULL; }
-#line 3519 "awkgram.c"
+#line 3520 "awkgram.c"
     break;
 
   case 106: /* param_list: param_list error  */
-#line 1491 "awkgram.y"
+#line 1492 "awkgram.y"
           { yyval = yyvsp[-1]; }
-#line 3525 "awkgram.c"
+#line 3526 "awkgram.c"
     break;
 
   case 107: /* param_list: param_list comma error  */
-#line 1493 "awkgram.y"
+#line 1494 "awkgram.y"
           { yyval = yyvsp[-2]; }
-#line 3531 "awkgram.c"
+#line 3532 "awkgram.c"
     break;
 
   case 108: /* opt_exp: %empty  */
-#line 1499 "awkgram.y"
+#line 1500 "awkgram.y"
           { yyval = NULL; }
-#line 3537 "awkgram.c"
+#line 3538 "awkgram.c"
     break;
 
   case 109: /* opt_exp: exp  */
-#line 1501 "awkgram.y"
+#line 1502 "awkgram.y"
           { yyval = yyvsp[0]; }
-#line 3543 "awkgram.c"
+#line 3544 "awkgram.c"
     break;
 
   case 110: /* opt_expression_list: %empty  */
-#line 1506 "awkgram.y"
+#line 1507 "awkgram.y"
           { yyval = NULL; }
-#line 3549 "awkgram.c"
+#line 3550 "awkgram.c"
     break;
 
   case 111: /* opt_expression_list: expression_list  */
-#line 1508 "awkgram.y"
+#line 1509 "awkgram.y"
           { yyval = yyvsp[0]; }
-#line 3555 "awkgram.c"
+#line 3556 "awkgram.c"
     break;
 
   case 112: /* expression_list: exp  */
-#line 1513 "awkgram.y"
+#line 1514 "awkgram.y"
           {	yyval = mk_expression_list(NULL, yyvsp[0]); }
-#line 3561 "awkgram.c"
+#line 3562 "awkgram.c"
     break;
 
   case 113: /* expression_list: expression_list comma exp  */
-#line 1515 "awkgram.y"
+#line 1516 "awkgram.y"
           {
 		if (yyvsp[-1] != NULL)
 			yyvsp[-2]->lasti->comment = yyvsp[-1];
 		yyval = mk_expression_list(yyvsp[-2], yyvsp[0]);
 		yyerrok;
 	  }
-#line 3572 "awkgram.c"
+#line 3573 "awkgram.c"
     break;
 
   case 114: /* expression_list: error  */
-#line 1522 "awkgram.y"
+#line 1523 "awkgram.y"
           { yyval = NULL; }
-#line 3578 "awkgram.c"
+#line 3579 "awkgram.c"
     break;
 
   case 115: /* expression_list: expression_list error  */
-#line 1524 "awkgram.y"
+#line 1525 "awkgram.y"
           {
 		/*
 		 * Returning the expression list instead of NULL lets
@@ -3586,66 +3587,66 @@ regular_print:
 		 */
 		yyval = yyvsp[-1];
 	  }
-#line 3590 "awkgram.c"
+#line 3591 "awkgram.c"
     break;
 
   case 116: /* expression_list: expression_list error exp  */
-#line 1532 "awkgram.y"
+#line 1533 "awkgram.y"
           {
 		/* Ditto */
 		yyval = mk_expression_list(yyvsp[-2], yyvsp[0]);
 	  }
-#line 3599 "awkgram.c"
+#line 3600 "awkgram.c"
     break;
 
   case 117: /* expression_list: expression_list comma error  */
-#line 1537 "awkgram.y"
+#line 1538 "awkgram.y"
           {
 		/* Ditto */
 		if (yyvsp[-1] != NULL)
 			yyvsp[-2]->lasti->comment = yyvsp[-1];
 		yyval = yyvsp[-2];
 	  }
-#line 3610 "awkgram.c"
+#line 3611 "awkgram.c"
     break;
 
   case 118: /* opt_fcall_expression_list: %empty  */
-#line 1547 "awkgram.y"
+#line 1548 "awkgram.y"
           { yyval = NULL; }
-#line 3616 "awkgram.c"
+#line 3617 "awkgram.c"
     break;
 
   case 119: /* opt_fcall_expression_list: fcall_expression_list  */
-#line 1549 "awkgram.y"
+#line 1550 "awkgram.y"
           { yyval = yyvsp[0]; }
-#line 3622 "awkgram.c"
+#line 3623 "awkgram.c"
     break;
 
   case 120: /* fcall_expression_list: fcall_exp  */
-#line 1554 "awkgram.y"
+#line 1555 "awkgram.y"
           {	yyval = mk_expression_list(NULL, yyvsp[0]); }
-#line 3628 "awkgram.c"
+#line 3629 "awkgram.c"
     break;
 
   case 121: /* fcall_expression_list: fcall_expression_list comma fcall_exp  */
-#line 1556 "awkgram.y"
+#line 1557 "awkgram.y"
           {
 		if (yyvsp[-1] != NULL)
 			yyvsp[-2]->lasti->comment = yyvsp[-1];
 		yyval = mk_expression_list(yyvsp[-2], yyvsp[0]);
 		yyerrok;
 	  }
-#line 3639 "awkgram.c"
+#line 3640 "awkgram.c"
     break;
 
   case 122: /* fcall_expression_list: error  */
-#line 1563 "awkgram.y"
+#line 1564 "awkgram.y"
           { yyval = NULL; }
-#line 3645 "awkgram.c"
+#line 3646 "awkgram.c"
     break;
 
   case 123: /* fcall_expression_list: fcall_expression_list error  */
-#line 1565 "awkgram.y"
+#line 1566 "awkgram.y"
           {
 		/*
 		 * Returning the expression list instead of NULL lets
@@ -3653,86 +3654,86 @@ regular_print:
 		 */
 		yyval = yyvsp[-1];
 	  }
-#line 3657 "awkgram.c"
+#line 3658 "awkgram.c"
     break;
 
   case 124: /* fcall_expression_list: fcall_expression_list error fcall_exp  */
-#line 1573 "awkgram.y"
+#line 1574 "awkgram.y"
           {
 		/* Ditto */
 		yyval = mk_expression_list(yyvsp[-2], yyvsp[0]);
 	  }
-#line 3666 "awkgram.c"
+#line 3667 "awkgram.c"
     break;
 
   case 125: /* fcall_expression_list: fcall_expression_list comma error  */
-#line 1578 "awkgram.y"
+#line 1579 "awkgram.y"
           {
 		/* Ditto */
 		if (yyvsp[-1] != NULL)
 			yyvsp[-2]->comment = yyvsp[-1];
 		yyval = yyvsp[-2];
 	  }
-#line 3677 "awkgram.c"
+#line 3678 "awkgram.c"
     break;
 
   case 126: /* fcall_exp: exp  */
-#line 1587 "awkgram.y"
+#line 1588 "awkgram.y"
               { yyval = yyvsp[0]; }
-#line 3683 "awkgram.c"
+#line 3684 "awkgram.c"
     break;
 
   case 127: /* fcall_exp: typed_regexp  */
-#line 1588 "awkgram.y"
+#line 1589 "awkgram.y"
                        { yyval = list_create(yyvsp[0]); }
-#line 3689 "awkgram.c"
+#line 3690 "awkgram.c"
     break;
 
   case 128: /* opt_fcall_exp: %empty  */
-#line 1593 "awkgram.y"
+#line 1594 "awkgram.y"
           { yyval = NULL; }
-#line 3695 "awkgram.c"
+#line 3696 "awkgram.c"
     break;
 
   case 129: /* opt_fcall_exp: fcall_exp  */
-#line 1594 "awkgram.y"
+#line 1595 "awkgram.y"
                     { yyval = yyvsp[0]; }
-#line 3701 "awkgram.c"
+#line 3702 "awkgram.c"
     break;
 
   case 130: /* exp: variable assign_operator exp  */
-#line 1600 "awkgram.y"
+#line 1601 "awkgram.y"
           {
 		if (do_lint && yyvsp[0]->lasti->opcode == Op_match_rec)
 			lintwarn_ln(yyvsp[-1]->source_line,
 				_("regular expression on right of assignment"));
 		yyval = mk_assignment(yyvsp[-2], yyvsp[0], yyvsp[-1]);
 	  }
-#line 3712 "awkgram.c"
+#line 3713 "awkgram.c"
     break;
 
   case 131: /* exp: variable ASSIGN typed_regexp  */
-#line 1607 "awkgram.y"
+#line 1608 "awkgram.y"
           {
 		yyval = mk_assignment(yyvsp[-2], list_create(yyvsp[0]), yyvsp[-1]);
 	  }
-#line 3720 "awkgram.c"
+#line 3721 "awkgram.c"
     break;
 
   case 132: /* exp: exp LEX_AND exp  */
-#line 1611 "awkgram.y"
+#line 1612 "awkgram.y"
           {	yyval = mk_boolean(yyvsp[-2], yyvsp[0], yyvsp[-1]); }
-#line 3726 "awkgram.c"
+#line 3727 "awkgram.c"
     break;
 
   case 133: /* exp: exp LEX_OR exp  */
-#line 1613 "awkgram.y"
+#line 1614 "awkgram.y"
           {	yyval = mk_boolean(yyvsp[-2], yyvsp[0], yyvsp[-1]); }
-#line 3732 "awkgram.c"
+#line 3733 "awkgram.c"
     break;
 
   case 134: /* exp: exp MATCHOP typed_regexp  */
-#line 1615 "awkgram.y"
+#line 1616 "awkgram.y"
           {
 		if (yyvsp[-2]->lasti->opcode == Op_match_rec)
 			warning_ln(yyvsp[-1]->source_line,
@@ -3745,11 +3746,11 @@ regular_print:
 		bcfree(yyvsp[0]);
 		yyval = list_append(yyvsp[-2], yyvsp[-1]);
 	  }
-#line 3749 "awkgram.c"
+#line 3750 "awkgram.c"
     break;
 
   case 135: /* exp: exp MATCHOP exp  */
-#line 1628 "awkgram.y"
+#line 1629 "awkgram.y"
           {
 		if (yyvsp[-2]->lasti->opcode == Op_match_rec)
 			warning_ln(yyvsp[-1]->source_line,
@@ -3766,102 +3767,102 @@ regular_print:
 			yyval = list_append(list_merge(yyvsp[-2], yyvsp[0]), yyvsp[-1]);
 		}
 	  }
-#line 3770 "awkgram.c"
+#line 3771 "awkgram.c"
     break;
 
   case 136: /* exp: exp LEX_IN simple_variable  */
-#line 1645 "awkgram.y"
+#line 1646 "awkgram.y"
           {
 		yyvsp[0]->nexti->opcode = Op_push_array;
 		yyvsp[-1]->opcode = Op_in_array;
 		yyvsp[-1]->expr_count = 1;
 		yyval = list_append(list_merge(yyvsp[-2], yyvsp[0]), yyvsp[-1]);
 	  }
-#line 3781 "awkgram.c"
+#line 3782 "awkgram.c"
     break;
 
   case 137: /* exp: exp a_relop exp  */
-#line 1652 "awkgram.y"
+#line 1653 "awkgram.y"
           {
 		if (do_lint && yyvsp[0]->lasti->opcode == Op_match_rec)
 			lintwarn_ln(yyvsp[-1]->source_line,
 				_("regular expression on right of comparison"));
 		yyval = list_append(list_merge(yyvsp[-2], yyvsp[0]), yyvsp[-1]);
 	  }
-#line 3792 "awkgram.c"
+#line 3793 "awkgram.c"
     break;
 
   case 138: /* exp: exp '?' exp ':' exp  */
-#line 1659 "awkgram.y"
+#line 1660 "awkgram.y"
           { yyval = mk_condition(yyvsp[-4], yyvsp[-3], yyvsp[-2], yyvsp[-1], yyvsp[0]); }
-#line 3798 "awkgram.c"
+#line 3799 "awkgram.c"
     break;
 
   case 139: /* exp: common_exp  */
-#line 1661 "awkgram.y"
+#line 1662 "awkgram.y"
           { yyval = yyvsp[0]; }
-#line 3804 "awkgram.c"
+#line 3805 "awkgram.c"
     break;
 
   case 140: /* assign_operator: ASSIGN  */
-#line 1666 "awkgram.y"
+#line 1667 "awkgram.y"
           { yyval = yyvsp[0]; }
-#line 3810 "awkgram.c"
+#line 3811 "awkgram.c"
     break;
 
   case 141: /* assign_operator: ASSIGNOP  */
-#line 1668 "awkgram.y"
+#line 1669 "awkgram.y"
           { yyval = yyvsp[0]; }
-#line 3816 "awkgram.c"
+#line 3817 "awkgram.c"
     break;
 
   case 142: /* assign_operator: SLASH_BEFORE_EQUAL ASSIGN  */
-#line 1670 "awkgram.y"
+#line 1671 "awkgram.y"
           {
 		yyvsp[0]->opcode = Op_assign_quotient;
 		yyval = yyvsp[0];
 	  }
-#line 3825 "awkgram.c"
+#line 3826 "awkgram.c"
     break;
 
   case 143: /* relop_or_less: RELOP  */
-#line 1678 "awkgram.y"
+#line 1679 "awkgram.y"
           { yyval = yyvsp[0]; }
-#line 3831 "awkgram.c"
+#line 3832 "awkgram.c"
     break;
 
   case 144: /* relop_or_less: '<'  */
-#line 1680 "awkgram.y"
+#line 1681 "awkgram.y"
           { yyval = yyvsp[0]; }
-#line 3837 "awkgram.c"
+#line 3838 "awkgram.c"
     break;
 
   case 145: /* a_relop: relop_or_less  */
-#line 1685 "awkgram.y"
+#line 1686 "awkgram.y"
           { yyval = yyvsp[0]; }
-#line 3843 "awkgram.c"
+#line 3844 "awkgram.c"
     break;
 
   case 146: /* a_relop: '>'  */
-#line 1687 "awkgram.y"
+#line 1688 "awkgram.y"
           { yyval = yyvsp[0]; }
-#line 3849 "awkgram.c"
+#line 3850 "awkgram.c"
     break;
 
   case 147: /* common_exp: simp_exp  */
-#line 1692 "awkgram.y"
+#line 1693 "awkgram.y"
           { yyval = yyvsp[0]; }
-#line 3855 "awkgram.c"
+#line 3856 "awkgram.c"
     break;
 
   case 148: /* common_exp: simp_exp_nc  */
-#line 1694 "awkgram.y"
+#line 1695 "awkgram.y"
           { yyval = yyvsp[0]; }
-#line 3861 "awkgram.c"
+#line 3862 "awkgram.c"
     break;
 
   case 149: /* common_exp: common_exp simp_exp  */
-#line 1696 "awkgram.y"
+#line 1697 "awkgram.y"
           {
 		int count = 2;
 		bool is_simple_var = false;
@@ -3915,47 +3916,47 @@ regular_print:
 				max_args = count;
 		}
 	  }
-#line 3919 "awkgram.c"
+#line 3920 "awkgram.c"
     break;
 
   case 151: /* simp_exp: simp_exp '^' simp_exp  */
-#line 1755 "awkgram.y"
+#line 1756 "awkgram.y"
           { yyval = mk_binary(yyvsp[-2], yyvsp[0], yyvsp[-1]); }
-#line 3925 "awkgram.c"
+#line 3926 "awkgram.c"
     break;
 
   case 152: /* simp_exp: simp_exp '*' simp_exp  */
-#line 1757 "awkgram.y"
+#line 1758 "awkgram.y"
           { yyval = mk_binary(yyvsp[-2], yyvsp[0], yyvsp[-1]); }
-#line 3931 "awkgram.c"
+#line 3932 "awkgram.c"
     break;
 
   case 153: /* simp_exp: simp_exp '/' simp_exp  */
-#line 1759 "awkgram.y"
+#line 1760 "awkgram.y"
           { yyval = mk_binary(yyvsp[-2], yyvsp[0], yyvsp[-1]); }
-#line 3937 "awkgram.c"
+#line 3938 "awkgram.c"
     break;
 
   case 154: /* simp_exp: simp_exp '%' simp_exp  */
-#line 1761 "awkgram.y"
+#line 1762 "awkgram.y"
           { yyval = mk_binary(yyvsp[-2], yyvsp[0], yyvsp[-1]); }
-#line 3943 "awkgram.c"
+#line 3944 "awkgram.c"
     break;
 
   case 155: /* simp_exp: simp_exp '+' simp_exp  */
-#line 1763 "awkgram.y"
+#line 1764 "awkgram.y"
           { yyval = mk_binary(yyvsp[-2], yyvsp[0], yyvsp[-1]); }
-#line 3949 "awkgram.c"
+#line 3950 "awkgram.c"
     break;
 
   case 156: /* simp_exp: simp_exp '-' simp_exp  */
-#line 1765 "awkgram.y"
+#line 1766 "awkgram.y"
           { yyval = mk_binary(yyvsp[-2], yyvsp[0], yyvsp[-1]); }
-#line 3955 "awkgram.c"
+#line 3956 "awkgram.c"
     break;
 
   case 157: /* simp_exp: LEX_GETLINE opt_variable input_redir  */
-#line 1767 "awkgram.y"
+#line 1768 "awkgram.y"
           {
 		/*
 		 * In BEGINFILE/ENDFILE, allow `getline [var] < file'
@@ -3969,29 +3970,29 @@ regular_print:
 				_("non-redirected `getline' undefined inside END action"));
 		yyval = mk_getline(yyvsp[-2], yyvsp[-1], yyvsp[0], redirect_input);
 	  }
-#line 3973 "awkgram.c"
+#line 3974 "awkgram.c"
     break;
 
   case 158: /* simp_exp: variable INCREMENT  */
-#line 1781 "awkgram.y"
+#line 1782 "awkgram.y"
           {
 		yyvsp[0]->opcode = Op_postincrement;
 		yyval = mk_assignment(yyvsp[-1], NULL, yyvsp[0]);
 	  }
-#line 3982 "awkgram.c"
+#line 3983 "awkgram.c"
     break;
 
   case 159: /* simp_exp: variable DECREMENT  */
-#line 1786 "awkgram.y"
+#line 1787 "awkgram.y"
           {
 		yyvsp[0]->opcode = Op_postdecrement;
 		yyval = mk_assignment(yyvsp[-1], NULL, yyvsp[0]);
 	  }
-#line 3991 "awkgram.c"
+#line 3992 "awkgram.c"
     break;
 
   case 160: /* simp_exp: '(' expression_list r_paren LEX_IN simple_variable  */
-#line 1791 "awkgram.y"
+#line 1792 "awkgram.y"
           {
 		yyvsp[0]->nexti->opcode = Op_push_array;
 		yyvsp[-1]->opcode = Op_in_array;
@@ -4005,64 +4006,64 @@ regular_print:
 			yyval = list_append(list_merge(t, yyvsp[0]), yyvsp[-1]);
 		}
 	  }
-#line 4009 "awkgram.c"
+#line 4010 "awkgram.c"
     break;
 
   case 161: /* simp_exp_nc: common_exp IO_IN LEX_GETLINE opt_variable  */
-#line 1810 "awkgram.y"
+#line 1811 "awkgram.y"
                 {
 		  yyval = mk_getline(yyvsp[-1], yyvsp[0], yyvsp[-3], yyvsp[-2]->redir_type);
 		  bcfree(yyvsp[-2]);
 		}
-#line 4018 "awkgram.c"
+#line 4019 "awkgram.c"
     break;
 
   case 162: /* simp_exp_nc: simp_exp_nc '^' simp_exp  */
-#line 1816 "awkgram.y"
+#line 1817 "awkgram.y"
           { yyval = mk_binary(yyvsp[-2], yyvsp[0], yyvsp[-1]); }
-#line 4024 "awkgram.c"
+#line 4025 "awkgram.c"
     break;
 
   case 163: /* simp_exp_nc: simp_exp_nc '*' simp_exp  */
-#line 1818 "awkgram.y"
+#line 1819 "awkgram.y"
           { yyval = mk_binary(yyvsp[-2], yyvsp[0], yyvsp[-1]); }
-#line 4030 "awkgram.c"
+#line 4031 "awkgram.c"
     break;
 
   case 164: /* simp_exp_nc: simp_exp_nc '/' simp_exp  */
-#line 1820 "awkgram.y"
+#line 1821 "awkgram.y"
           { yyval = mk_binary(yyvsp[-2], yyvsp[0], yyvsp[-1]); }
-#line 4036 "awkgram.c"
+#line 4037 "awkgram.c"
     break;
 
   case 165: /* simp_exp_nc: simp_exp_nc '%' simp_exp  */
-#line 1822 "awkgram.y"
+#line 1823 "awkgram.y"
           { yyval = mk_binary(yyvsp[-2], yyvsp[0], yyvsp[-1]); }
-#line 4042 "awkgram.c"
+#line 4043 "awkgram.c"
     break;
 
   case 166: /* simp_exp_nc: simp_exp_nc '+' simp_exp  */
-#line 1824 "awkgram.y"
+#line 1825 "awkgram.y"
           { yyval = mk_binary(yyvsp[-2], yyvsp[0], yyvsp[-1]); }
-#line 4048 "awkgram.c"
+#line 4049 "awkgram.c"
     break;
 
   case 167: /* simp_exp_nc: simp_exp_nc '-' simp_exp  */
-#line 1826 "awkgram.y"
+#line 1827 "awkgram.y"
           { yyval = mk_binary(yyvsp[-2], yyvsp[0], yyvsp[-1]); }
-#line 4054 "awkgram.c"
+#line 4055 "awkgram.c"
     break;
 
   case 168: /* non_post_simp_exp: regexp  */
-#line 1831 "awkgram.y"
+#line 1832 "awkgram.y"
           {
 		yyval = list_create(yyvsp[0]);
 	  }
-#line 4062 "awkgram.c"
+#line 4063 "awkgram.c"
     break;
 
   case 169: /* non_post_simp_exp: '!' simp_exp  */
-#line 1835 "awkgram.y"
+#line 1836 "awkgram.y"
           {
 		if (yyvsp[0]->opcode == Op_match_rec) {
 			yyvsp[0]->opcode = Op_nomatch;
@@ -4094,11 +4095,11 @@ regular_print:
 			}
 		}
 	   }
-#line 4098 "awkgram.c"
+#line 4099 "awkgram.c"
     break;
 
   case 170: /* non_post_simp_exp: '(' exp r_paren  */
-#line 1867 "awkgram.y"
+#line 1868 "awkgram.y"
           {
 		// Always include. Allows us to lint warn on
 		// print "foo" > "bar" 1
@@ -4106,31 +4107,31 @@ regular_print:
 		// print "foo" > ("bar" 1)
 		yyval = list_append(yyvsp[-1], bcalloc(Op_parens, 1, sourceline));
 	  }
-#line 4110 "awkgram.c"
+#line 4111 "awkgram.c"
     break;
 
   case 171: /* non_post_simp_exp: LEX_BUILTIN '(' opt_fcall_expression_list r_paren  */
-#line 1875 "awkgram.y"
+#line 1876 "awkgram.y"
           {
 		yyval = snode(yyvsp[-1], yyvsp[-3]);
 		if (yyval == NULL)
 			YYABORT;
 	  }
-#line 4120 "awkgram.c"
+#line 4121 "awkgram.c"
     break;
 
   case 172: /* non_post_simp_exp: LEX_LENGTH '(' opt_fcall_expression_list r_paren  */
-#line 1881 "awkgram.y"
+#line 1882 "awkgram.y"
           {
 		yyval = snode(yyvsp[-1], yyvsp[-3]);
 		if (yyval == NULL)
 			YYABORT;
 	  }
-#line 4130 "awkgram.c"
+#line 4131 "awkgram.c"
     break;
 
   case 173: /* non_post_simp_exp: LEX_LENGTH  */
-#line 1887 "awkgram.y"
+#line 1888 "awkgram.y"
           {
 		static bool warned = false;
 
@@ -4143,45 +4144,45 @@ regular_print:
 		if (yyval == NULL)
 			YYABORT;
 	  }
-#line 4147 "awkgram.c"
+#line 4148 "awkgram.c"
     break;
 
   case 176: /* non_post_simp_exp: INCREMENT variable  */
-#line 1902 "awkgram.y"
+#line 1903 "awkgram.y"
           {
 		yyvsp[-1]->opcode = Op_preincrement;
 		yyval = mk_assignment(yyvsp[0], NULL, yyvsp[-1]);
 	  }
-#line 4156 "awkgram.c"
+#line 4157 "awkgram.c"
     break;
 
   case 177: /* non_post_simp_exp: DECREMENT variable  */
-#line 1907 "awkgram.y"
+#line 1908 "awkgram.y"
           {
 		yyvsp[-1]->opcode = Op_predecrement;
 		yyval = mk_assignment(yyvsp[0], NULL, yyvsp[-1]);
 	  }
-#line 4165 "awkgram.c"
+#line 4166 "awkgram.c"
     break;
 
   case 178: /* non_post_simp_exp: YNUMBER  */
-#line 1912 "awkgram.y"
+#line 1913 "awkgram.y"
           {
 		yyval = list_create(yyvsp[0]);
 	  }
-#line 4173 "awkgram.c"
+#line 4174 "awkgram.c"
     break;
 
   case 179: /* non_post_simp_exp: YSTRING  */
-#line 1916 "awkgram.y"
+#line 1917 "awkgram.y"
           {
 		yyval = list_create(yyvsp[0]);
 	  }
-#line 4181 "awkgram.c"
+#line 4182 "awkgram.c"
     break;
 
   case 180: /* non_post_simp_exp: '-' simp_exp  */
-#line 1920 "awkgram.y"
+#line 1921 "awkgram.y"
           {
 		if (yyvsp[0]->lasti->opcode == Op_push_i
 			&& (yyvsp[0]->lasti->memory->flags & STRING) == 0
@@ -4196,11 +4197,11 @@ regular_print:
 			yyval = list_append(yyvsp[0], yyvsp[-1]);
 		}
 	  }
-#line 4200 "awkgram.c"
+#line 4201 "awkgram.c"
     break;
 
   case 181: /* non_post_simp_exp: '+' simp_exp  */
-#line 1935 "awkgram.y"
+#line 1936 "awkgram.y"
           {
 		if (yyvsp[0]->lasti->opcode == Op_push_i
 			&& (yyvsp[0]->lasti->memory->flags & STRING) == 0
@@ -4218,20 +4219,20 @@ regular_print:
 			yyval = list_append(yyvsp[0], yyvsp[-1]);
 		}
 	  }
-#line 4222 "awkgram.c"
+#line 4223 "awkgram.c"
     break;
 
   case 182: /* func_call: direct_func_call  */
-#line 1956 "awkgram.y"
+#line 1957 "awkgram.y"
           {
 		func_use(yyvsp[0]->lasti->func_name, FUNC_USE);
 		yyval = yyvsp[0];
 	  }
-#line 4231 "awkgram.c"
+#line 4232 "awkgram.c"
     break;
 
   case 183: /* func_call: '@' direct_func_call  */
-#line 1961 "awkgram.y"
+#line 1962 "awkgram.y"
           {
 		/* indirect function call */
 		INSTRUCTION *f, *t;
@@ -4265,11 +4266,11 @@ regular_print:
 		yyval = list_prepend(yyvsp[0], t);
 		at_seen--;
 	  }
-#line 4269 "awkgram.c"
+#line 4270 "awkgram.c"
     break;
 
   case 184: /* direct_func_call: FUNC_CALL '(' opt_fcall_expression_list r_paren  */
-#line 1998 "awkgram.y"
+#line 1999 "awkgram.y"
           {
 		NODE *n;
 		char *name = yyvsp[-3]->func_name;
@@ -4302,49 +4303,49 @@ regular_print:
 			yyval = list_append(t, yyvsp[-3]);
 		}
 	  }
-#line 4306 "awkgram.c"
+#line 4307 "awkgram.c"
     break;
 
   case 185: /* opt_variable: %empty  */
-#line 2034 "awkgram.y"
+#line 2035 "awkgram.y"
           { yyval = NULL; }
-#line 4312 "awkgram.c"
+#line 4313 "awkgram.c"
     break;
 
   case 186: /* opt_variable: variable  */
-#line 2036 "awkgram.y"
+#line 2037 "awkgram.y"
           { yyval = yyvsp[0]; }
-#line 4318 "awkgram.c"
+#line 4319 "awkgram.c"
     break;
 
   case 187: /* delete_subscript_list: %empty  */
-#line 2041 "awkgram.y"
+#line 2042 "awkgram.y"
           { yyval = NULL; }
-#line 4324 "awkgram.c"
+#line 4325 "awkgram.c"
     break;
 
   case 188: /* delete_subscript_list: delete_subscript SUBSCRIPT  */
-#line 2043 "awkgram.y"
+#line 2044 "awkgram.y"
           { yyval = yyvsp[-1]; }
-#line 4330 "awkgram.c"
+#line 4331 "awkgram.c"
     break;
 
   case 189: /* delete_subscript: delete_exp_list  */
-#line 2048 "awkgram.y"
+#line 2049 "awkgram.y"
           {	yyval = yyvsp[0]; }
-#line 4336 "awkgram.c"
+#line 4337 "awkgram.c"
     break;
 
   case 190: /* delete_subscript: delete_subscript delete_exp_list  */
-#line 2050 "awkgram.y"
+#line 2051 "awkgram.y"
           {
 		yyval = list_merge(yyvsp[-1], yyvsp[0]);
 	  }
-#line 4344 "awkgram.c"
+#line 4345 "awkgram.c"
     break;
 
   case 191: /* delete_exp_list: bracketed_exp_list  */
-#line 2057 "awkgram.y"
+#line 2058 "awkgram.y"
           {
 		INSTRUCTION *ip = yyvsp[0]->lasti;
 		int count = ip->sub_count;	/* # of SUBSEP-seperated expressions */
@@ -4358,11 +4359,11 @@ regular_print:
 		sub_counter++;	/* count # of dimensions */
 		yyval = yyvsp[0];
 	  }
-#line 4362 "awkgram.c"
+#line 4363 "awkgram.c"
     break;
 
   case 192: /* bracketed_exp_list: '[' expression_list ']'  */
-#line 2074 "awkgram.y"
+#line 2075 "awkgram.y"
           {
 		INSTRUCTION *t = yyvsp[-1];
 		if (yyvsp[-1] == NULL) {
@@ -4376,41 +4377,41 @@ regular_print:
 			yyvsp[0]->sub_count = count_expressions(&t, false);
 		yyval = list_append(t, yyvsp[0]);
 	  }
-#line 4380 "awkgram.c"
+#line 4381 "awkgram.c"
     break;
 
   case 193: /* subscript: bracketed_exp_list  */
-#line 2091 "awkgram.y"
+#line 2092 "awkgram.y"
           {	yyval = yyvsp[0]; }
-#line 4386 "awkgram.c"
+#line 4387 "awkgram.c"
     break;
 
   case 194: /* subscript: subscript bracketed_exp_list  */
-#line 2093 "awkgram.y"
+#line 2094 "awkgram.y"
           {
 		yyval = list_merge(yyvsp[-1], yyvsp[0]);
 	  }
-#line 4394 "awkgram.c"
+#line 4395 "awkgram.c"
     break;
 
   case 195: /* subscript_list: subscript SUBSCRIPT  */
-#line 2100 "awkgram.y"
+#line 2101 "awkgram.y"
           { yyval = yyvsp[-1]; }
-#line 4400 "awkgram.c"
+#line 4401 "awkgram.c"
     break;
 
   case 196: /* simple_variable: NAME  */
-#line 2105 "awkgram.y"
+#line 2106 "awkgram.y"
           {
 		yyvsp[0]->opcode = Op_push;
 		yyvsp[0]->memory = variable(yyvsp[0]->source_line, yyvsp[0]->lextok, Node_var_new);
 		yyval = list_create(yyvsp[0]);
 	  }
-#line 4410 "awkgram.c"
+#line 4411 "awkgram.c"
     break;
 
   case 197: /* simple_variable: NAME subscript_list  */
-#line 2111 "awkgram.y"
+#line 2112 "awkgram.y"
           {
 		char *arr = yyvsp[-1]->lextok;
 
@@ -4419,11 +4420,11 @@ regular_print:
 		yyvsp[-1]->opcode = Op_push_array;
 		yyval = list_prepend(yyvsp[0], yyvsp[-1]);
 	  }
-#line 4423 "awkgram.c"
+#line 4424 "awkgram.c"
     break;
 
   case 198: /* variable: simple_variable  */
-#line 2123 "awkgram.y"
+#line 2124 "awkgram.y"
           {
 		INSTRUCTION *ip = yyvsp[0]->nexti;
 		if (ip->opcode == Op_push
@@ -4435,85 +4436,85 @@ regular_print:
 		} else
 			yyval = yyvsp[0];
 	  }
-#line 4439 "awkgram.c"
+#line 4440 "awkgram.c"
     break;
 
   case 199: /* variable: '$' non_post_simp_exp opt_incdec  */
-#line 2135 "awkgram.y"
+#line 2136 "awkgram.y"
           {
 		yyval = list_append(yyvsp[-1], yyvsp[-2]);
 		if (yyvsp[0] != NULL)
 			mk_assignment(yyvsp[-1], NULL, yyvsp[0]);
 	  }
-#line 4449 "awkgram.c"
+#line 4450 "awkgram.c"
     break;
 
   case 200: /* opt_incdec: INCREMENT  */
-#line 2144 "awkgram.y"
+#line 2145 "awkgram.y"
           {
 		yyvsp[0]->opcode = Op_postincrement;
 	  }
-#line 4457 "awkgram.c"
+#line 4458 "awkgram.c"
     break;
 
   case 201: /* opt_incdec: DECREMENT  */
-#line 2148 "awkgram.y"
+#line 2149 "awkgram.y"
           {
 		yyvsp[0]->opcode = Op_postdecrement;
 	  }
-#line 4465 "awkgram.c"
+#line 4466 "awkgram.c"
     break;
 
   case 202: /* opt_incdec: %empty  */
-#line 2152 "awkgram.y"
+#line 2153 "awkgram.y"
           { yyval = NULL; }
-#line 4471 "awkgram.c"
+#line 4472 "awkgram.c"
     break;
 
   case 203: /* l_brace: '{' opt_nls  */
-#line 2156 "awkgram.y"
+#line 2157 "awkgram.y"
                       { yyval = yyvsp[0]; }
-#line 4477 "awkgram.c"
+#line 4478 "awkgram.c"
     break;
 
   case 204: /* r_brace: '}' opt_nls  */
-#line 2160 "awkgram.y"
+#line 2161 "awkgram.y"
                         { yyval = yyvsp[0]; yyerrok; }
-#line 4483 "awkgram.c"
+#line 4484 "awkgram.c"
     break;
 
   case 205: /* r_paren: ')'  */
-#line 2164 "awkgram.y"
+#line 2165 "awkgram.y"
               { yyerrok; }
-#line 4489 "awkgram.c"
+#line 4490 "awkgram.c"
     break;
 
   case 206: /* opt_semi: %empty  */
-#line 2169 "awkgram.y"
+#line 2170 "awkgram.y"
           { yyval = NULL; }
-#line 4495 "awkgram.c"
+#line 4496 "awkgram.c"
     break;
 
   case 208: /* semi: ';'  */
-#line 2174 "awkgram.y"
+#line 2175 "awkgram.y"
                 { yyerrok; }
-#line 4501 "awkgram.c"
+#line 4502 "awkgram.c"
     break;
 
   case 209: /* colon: ':'  */
-#line 2178 "awkgram.y"
+#line 2179 "awkgram.y"
                 { yyval = yyvsp[0]; yyerrok; }
-#line 4507 "awkgram.c"
+#line 4508 "awkgram.c"
     break;
 
   case 210: /* comma: ',' opt_nls  */
-#line 2182 "awkgram.y"
+#line 2183 "awkgram.y"
                         { yyval = yyvsp[0]; yyerrok; }
-#line 4513 "awkgram.c"
+#line 4514 "awkgram.c"
     break;
 
 
-#line 4517 "awkgram.c"
+#line 4518 "awkgram.c"
 
       default: break;
     }
@@ -4706,7 +4707,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 2184 "awkgram.y"
+#line 2185 "awkgram.y"
 
 
 struct token {
