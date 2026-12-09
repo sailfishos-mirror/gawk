@@ -173,6 +173,8 @@ EXTRA_DIST = \
 	badargs.ok \
 	badassign1.awk \
 	badassign1.ok \
+	badbreak.awk \
+	badbreak.ok \
 	badbuild.awk \
 	badbuild.in \
 	badbuild.ok \
@@ -1711,6 +1713,7 @@ BASIC_TESTS = \
 	assignnumfield2 assignnumfield3 awkpath \
 	back89 backgsub badassign1 badbuild \
 	badbyte \
+	badbreak \
 	callparam case-check childin clobber close_status closebad clsflnam \
 	cmdlinefsbacknl cmdlinefsbacknl2 compare compare2 concat1 concat2 concat3 \
 	concat4 concat5 convfmt \

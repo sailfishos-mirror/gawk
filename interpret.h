@@ -527,7 +527,15 @@ uninitialized_scalar:
 			break;
 
 		case Op_K_break:
+			if (pc->target_jmp == NULL)
+				fatal(("`break' is not allowed outside a loop or switch"));
+			JUMPTO(pc->target_jmp);
+
 		case Op_K_continue:
+			if (pc->target_jmp == NULL)
+				fatal(("`continue' is not allowed outside a loop or switch"));
+			JUMPTO(pc->target_jmp);
+
 		case Op_jmp:
 			assert(pc->target_jmp != NULL);
 			JUMPTO(pc->target_jmp);

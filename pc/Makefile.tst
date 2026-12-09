@@ -168,6 +168,7 @@ BASIC_TESTS = \
 	assignnumfield2 assignnumfield3 awkpath \
 	back89 backgsub badassign1 badbuild \
 	badbyte \
+	badbreak \
 	callparam case-check childin clobber close_status closebad clsflnam \
 	cmdlinefsbacknl cmdlinefsbacknl2 compare compare2 concat1 concat2 concat3 \
 	concat4 concat5 convfmt \
@@ -1484,6 +1485,11 @@ badbuild:
 	@-$(srcdir)/checkmany.sh "$@" "$(srcdir)"
 
 badbyte:
+	@echo $@; $(CHCP) $(ORIGCP)
+	@-AWKPATH="$(srcdir)" $(AWK) -f $@.awk  >_$@ 2>&1 || echo EXIT CODE: $$? >>_$@
+	@-$(srcdir)/checkmany.sh "$@" "$(srcdir)"
+
+badbreak:
 	@echo $@; $(CHCP) $(ORIGCP)
 	@-AWKPATH="$(srcdir)" $(AWK) -f $@.awk  >_$@ 2>&1 || echo EXIT CODE: $$? >>_$@
 	@-$(srcdir)/checkmany.sh "$@" "$(srcdir)"
