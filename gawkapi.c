@@ -412,6 +412,11 @@ static struct {
 	size_t i, size;
 } scopy;
 
+static struct {
+	int32_t **wstrings;
+	size_t i, size;
+} wscopy;
+
 /* free_api_string_copies --- release memory used by string copies */
 
 void
@@ -422,41 +427,64 @@ free_api_string_copies()
 	for (i = 0; i < scopy.i; i++)
 		free(scopy.strings[i]);
 	scopy.i = 0;
+
+	for (i = 0; i < wscopy.i; i++)
+		free(wscopy.wstrings[i]);
+	wscopy.i = 0;
 }
 
 /* assign_string --- return a string node with NUL termination */
 
 static inline void
-assign_string(NODE *node, awk_value_t *val, awk_valtype_t val_type)
+assign_string(const char *str, size_t len, awk_value_t *val, awk_valtype_t val_type)
 {
-	force_wstring(node);
-	val->val_type = val_type;
-	if (node->stptr[node->stlen] != '\0') {
-		/*
-		 * This is an unterminated field string, so make a copy.
-		 * This should happen only for $n where n > 0 and n < NF.
-		 */
-		char *s;
+	char *s;
 
-		assert((node->flags & MALLOC) == 0);
-		if (scopy.i == scopy.size) {
-			/* expand list */
-			if (scopy.size == 0)
-				scopy.size = 8;	/* initial size */
-			else
-				scopy.size *= 2;
+	val->val_type = val_type;
+	if (scopy.i == scopy.size) {
+		/* expand list */
+		if (scopy.size == 0) {
+			scopy.size = 8;	/* initial size */
+			emalloc(scopy.strings, char **, scopy.size * sizeof(char *));
+		} else {
+			size_t oldsize = scopy.size;
+			scopy.size *= 2;
 			erealloc(scopy.strings, char **, scopy.size * sizeof(char *));
+			// zero out new top half of the array
+			memset(scopy.strings + oldsize, 0, oldsize * sizeof(char *));
 		}
-		emalloc(s, char *, node->stlen + 1);
-		memcpy(s, node->stptr, node->stlen);
-		s[node->stlen] = '\0';
-		val->str_value.str = scopy.strings[scopy.i++] = s;
 	}
-	else
-		val->str_value.str = node->stptr;
-	val->str_value.len = node->stlen;
-	val->str_value.wstr = (int32_t *) node->wstptr;
-	val->str_value.wlen = node->wstlen;
+	emalloc(s, char *, len + 1);
+	memcpy(s, str, len);
+	s[len] = '\0';
+
+	val->str_value.str = scopy.strings[scopy.i++] = s;
+	val->str_value.len = len;
+
+	NODE n;
+	memset(& n, 0, sizeof(NODE));
+
+	n.flags = STRING|STRCUR;
+	n.stptr = s;
+	n.stlen = len;
+	force_wstring(& n);
+
+	if (wscopy.i == wscopy.size) {
+		/* expand list */
+		if (wscopy.size == 0) {
+			wscopy.size = 8;	/* initial size */
+			emalloc(wscopy.wstrings, int32_t **, wscopy.size * sizeof(int32_t *));
+		} else {
+			size_t oldsize = wscopy.size;
+			wscopy.size *= 2;
+			erealloc(wscopy.wstrings, int32_t **, wscopy.size * sizeof(int32_t *));
+			// zero out new top half of the array
+			memset(wscopy.wstrings + oldsize, 0, oldsize * sizeof(int32_t *));
+		}
+	}
+
+	val->str_value.wstr = wscopy.wstrings[wscopy.i++] = (int32_t *) n.wstptr;
+	val->str_value.wlen = n.wstlen;
 }
 
 /* assign_number -- return a number node */
@@ -585,7 +613,7 @@ node_to_awk_value(NODE *node, awk_value_t *val, awk_valtype_t wanted)
 				(void) force_string(node);
 				/* fall through */
 			case NUMBER|USER_INPUT:
-				assign_string(node, val, AWK_STRNUM);
+				assign_string(node->stptr, node->stlen, val, AWK_STRNUM);
 				ret = awk_true;
 				break;
 			case REGEX:
@@ -604,7 +632,7 @@ node_to_awk_value(NODE *node, awk_value_t *val, awk_valtype_t wanted)
 
 		case AWK_STRING:
 			(void) force_string(node);
-			assign_string(node, val, AWK_STRING);
+			assign_string(node->stptr, node->stlen, val, AWK_STRING);
 			ret = awk_true;
 			break;
 
@@ -673,7 +701,7 @@ node_to_awk_value(NODE *node, awk_value_t *val, awk_valtype_t wanted)
 				ret = awk_true;
 				break;
 			case STRING:
-				assign_string(node, val, AWK_STRING);
+				assign_string(node->stptr, node->stlen, val, AWK_STRING);
 				ret = awk_true;
 				break;
 			case NUMBER:
@@ -681,7 +709,7 @@ node_to_awk_value(NODE *node, awk_value_t *val, awk_valtype_t wanted)
 				ret = awk_true;
 				break;
 			case NUMBER|USER_INPUT:
-				assign_string(node, val, AWK_STRNUM);
+				assign_string(node->stptr, node->stlen, val, AWK_STRNUM);
 				ret = awk_true;
 				break;
 			case REGEX:
@@ -714,6 +742,16 @@ node_to_awk_value(NODE *node, awk_value_t *val, awk_valtype_t wanted)
 		} else
 			ret = awk_false;
 		break;
+
+	case Node_func:
+	case Node_builtin_func:
+	case Node_ext_func:
+		if (wanted == AWK_UNDEFINED) {
+			assign_string(node->vname, strlen(node->vname), val, AWK_STRING);
+			ret = awk_true;
+			break;
+		}
+		// else fall through
 
 	default:
 		val->val_type = AWK_UNDEFINED;
@@ -994,7 +1032,7 @@ valid_subscript_type(awk_valtype_t valtype)
 
 /* Array management */
 /*
- * api_get_array_element --- teturn the value of an element - read only!
+ * api_get_array_element --- return the value of an element - read only!
  *
  * Use set_array_element to change it.
  */
@@ -1226,12 +1264,12 @@ api_flatten_array_typed(awk_array_t a_cookie,
 		if (! node_to_awk_value(index,
 				& (*data)->elements[j].index, index_type)) {
 			fatal(_("api_flatten_array_typed: could not convert index %d to %s"),
-						(int) i, valtype2str(index_type));
+						(int) j, valtype2str(index_type));
 		}
 		if (! node_to_awk_value(value,
 				& (*data)->elements[j].value, value_type)) {
 			fatal(_("api_flatten_array_typed: could not convert value %d to %s"),
-						(int) i, valtype2str(value_type));
+						(int) j, valtype2str(value_type));
 		}
 	}
 	return awk_true;

@@ -13,6 +13,22 @@
 	function that's in a different namespace. Thanks to Hermann
 	Peifer <peifer@gmx.eu>, who forwarded a bug report made by Claude.
 
+	Unrelated:
+
+	* gawkapi.c (wscopy): New struct for copies of wide string values.
+	(free_api_string_copies): Free the strings in wscopy also.
+	(assign_string): Pass the string value to assign and length,
+	instead of the node. Makes it easier to fix things if a FUNCTAB
+	element is passed to an extension.  Always make copies of both
+	the multibyte and the wide character string. Adjust all calls.
+	(node_to_awk_value): Add a case to handle Node_func, Node_ext_func,
+	and Node_builtin_func.
+	(api_flatten_array_typed): Use index j in error messages, not i.
+	* symbol.c (init_the_tables): Add NO_EXT_SET to func_table->flags.
+	Thanks to Hermann Peifer <peifer@gmx.eu>, for the inital report,
+	and to Claude for noticing some additional issues fixed in this
+	change.
+
 2026-12-09         Arnold D. Robbins     <arnold@skeeve.com>
 
 	* builtin.c (dcgettext, dcngettext, bindtextdomain): Print
