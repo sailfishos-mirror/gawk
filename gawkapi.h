@@ -969,19 +969,19 @@ typedef void *awk_ext_id_t;
 #define emalloc(pointer, type, size, message) \
 	do { \
 		if ((pointer = (type) gawk_malloc(size)) == 0) \
-			fatal("%s: malloc of %d bytes failed", message, size); \
+			api->api_fatal("%s: malloc of %d bytes failed", message, size); \
 	} while(0)
 
 #define ezalloc(pointer, type, size, message) \
 	do { \
 		if ((pointer = (type) gawk_calloc(1, size)) == 0) \
-			fatal("%s: calloc of %d bytes failed", message, size); \
+			api->api_fatal("%s: calloc of %d bytes failed", message, size); \
 	} while(0)
 
 #define erealloc(pointer, type, size, message) \
 	do { \
 		if ((pointer = (type) gawk_realloc(pointer, size)) == 0) \
-			fatal("%s: realloc of %d bytes failed", message, size); \
+			api->api_fatal("%s: realloc of %d bytes failed", message, size); \
 	} while(0)
 
 #define mbstowcs(str, len, wlen) (api->api_mbstowcs(str, len, wlen))
