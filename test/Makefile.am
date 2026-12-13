@@ -1002,6 +1002,8 @@ EXTRA_DIST = \
 	nlstringtest.ok \
 	nlstringtest.po \
 	nlstringtest.ok-nogettext \
+	nsextlint.awk \
+	nsextlint.ok \
 	nsub.awk \
 	nsub.ok \
 	fr \
@@ -1836,6 +1838,7 @@ SHLIB_TESTS = \
 	getfile indirectbuiltin2 inplace1 inplace2 inplace2bcomp inplace3 \
 	inplace3bcomp ordchr ordchr2 readall readdir readdir_retest \
 	readdir_test readfile readfile2 revout revtwoway rwarray \
+	nsextlint \
 	testext time
 
 # List of the tests which should be run with --debug option:
@@ -1847,6 +1850,7 @@ NEED_LINT = \
 	divzero defref fmtspcl lintexp lintindex lintint lintlength \
 	lintplus lintplus2 lintplus3 lintwarn noeffect nofmtch nonl \
 	shadow uninit2 lintsubarray linttypeof uninit3 uninit4 \
+	nsextlint \
 	uninit5 uninitialized
 
 # List of tests that must be run with -M

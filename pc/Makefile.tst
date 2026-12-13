@@ -287,6 +287,7 @@ SHLIB_TESTS = \
 	getfile indirectbuiltin2 inplace1 inplace2 inplace2bcomp inplace3 \
 	inplace3bcomp ordchr ordchr2 readall readdir readdir_retest \
 	readdir_test readfile readfile2 revout revtwoway rwarray \
+	nsextlint \
 	testext time
 
 
@@ -300,6 +301,7 @@ NEED_LINT = \
 	divzero defref fmtspcl lintexp lintindex lintint lintlength \
 	lintplus lintplus2 lintplus3 lintwarn noeffect nofmtch nonl \
 	shadow uninit2 lintsubarray linttypeof uninit3 uninit4 \
+	nsextlint \
 	uninit5 uninitialized
 
 
@@ -4142,6 +4144,11 @@ revtwoway:
 rwarray:
 	@echo $@; $(CHCP) $(ORIGCP)
 	@-AWKPATH="$(srcdir)" $(AWK) -f $@.awk  < "$(srcdir)"/$@.in >_$@ 2>&1 || echo EXIT CODE: $$? >>_$@
+	@-$(srcdir)/checkmany.sh "$@" "$(srcdir)"
+
+nsextlint:
+	@echo $@; $(CHCP) $(ORIGCP)
+	@-AWKPATH="$(srcdir)" $(AWK) -f $@.awk  --lint >_$@ 2>&1 || echo EXIT CODE: $$? >>_$@
 	@-$(srcdir)/checkmany.sh "$@" "$(srcdir)"
 
 time:

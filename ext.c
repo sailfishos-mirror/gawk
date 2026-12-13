@@ -201,7 +201,7 @@ make_builtin(const char *name_space, const awk_ext_func_t *funcinfo)
 
 	symbol = install_symbol(install_name, Node_ext_func);
 	symbol->code_ptr = b;
-	track_ext_func(name);
+	track_ext_func(install_name);
 	return awk_true;
 }
 
