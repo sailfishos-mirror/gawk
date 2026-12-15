@@ -1096,8 +1096,6 @@ typedef struct srcfile {
 	int fd;
 	int maxlen;	/* size of the longest line */
 
-	void (*fini_func)();	/* dynamic extension of type SRC_EXTLIB */
-
 	char *lexptr;
 	char *lexend;
 	char *lexeme;
@@ -1614,10 +1612,9 @@ extern NODE *elem_new_to_scalar(NODE *n);
 extern NODE *do_ext(int nargs);
 void load_ext(const char *name, const char *lib_name);
 extern void init_extension_list(void);
-extern void close_extensions(void);
 extern bool is_valid_identifier(const char *name);
 #ifdef DYNAMIC
-extern awk_bool_t make_builtin(const char *name_space, const awk_ext_func_t *);
+extern bool make_builtin(const char *name_space, const awk_ext_func_t *);
 extern NODE *get_argument(int);
 extern NODE *get_actual_argument(NODE *, int, bool);
 #define get_scalar_argument(n, i)  get_actual_argument((n), (i), false)

@@ -148,8 +148,6 @@ top:
 			if (stdio_problem && ! exiting && exit_val == 0)
 				exit_val = 1;
 
-			close_extensions();
-
 			if (got_EPIPE)
 				die_via_sigpipe();
 		}

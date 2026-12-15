@@ -354,7 +354,7 @@ api_add_ext_func(const char *name_space,
 		fatal(_("add_ext_func: received NULL name_space parameter"));
 
 #ifdef DYNAMIC
-	return make_builtin(name_space, func);
+	return (awk_bool_t) make_builtin(name_space, func);
 #else
 	return awk_false;
 #endif

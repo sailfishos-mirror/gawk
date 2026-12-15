@@ -187,7 +187,6 @@ final_exit(int status)
 	run_ext_exit_handlers(status);
 
 	/* we could close_io() here */
-	close_extensions();
 
 	exit(status);
 }

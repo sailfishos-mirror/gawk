@@ -1,3 +1,21 @@
+2026-12-15         Arnold D. Robbins     <arnold@skeeve.com>
+
+	Clean up stuff in ext.c.
+
+	* awk.h (SRCFILE): Remove fini_func member. It was left over from the
+	original extension mechanism, and isn't used.
+	(close_extensions): Remove declaration.
+	(make_builtin): Change return type to plain bool.
+	* debug.c (close_all): Remove call to close_extensions().
+	* ext.c (make_builtin): Change return type to plain bool. Fix code.
+	Move the check for count up towards the top of the function.
+	(close_extensions): Remove function.
+	* gawkapi.c (api_add_ext_func): Add a cast to awk_bool_t for
+	call to make_builtin().
+	* interpret.h (r_interpret): For Op_atexit, remove call to
+	close_extensions().
+	* msg.c (final_exit): Ditto.
+
 2026-12-13         Arnold D. Robbins     <arnold@skeeve.com>
 
 	* gawkapi.h (emalloc, erealloc, ezalloc): Call api->api_fatal()

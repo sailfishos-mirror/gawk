@@ -1,9 +1,5 @@
 /*
- * ext.c - Builtin function that links external gawk functions and related
- *	   utilities.
- *
- * Christos Zoulas, Thu Jun 29 17:40:41 EDT 1995
- * Arnold Robbins, update for 3.1, Mon Nov 23 12:53:39 EST 1998
+ * ext.c - Builtin function that links external gawk functions and related utilities.
  */
 
 /*
@@ -72,6 +68,7 @@ void
 init_extension_list(void)
 {
 	struct extension *p;
+
 	emalloc(p, struct extension *, sizeof(struct extension));
 	p->name = estrdup("@dummy@", strlen("@dummy@"));
 	p->path = estrdup("/no/such/path", strlen("/no/such/path"));
@@ -129,7 +126,7 @@ load_ext(const char *name, const char *lib_name)
 
 /* make_builtin --- register name to be called as func with a builtin body */
 
-awk_bool_t
+bool
 make_builtin(const char *name_space, const awk_ext_func_t *funcinfo)
 {
 	NODE *symbol, *f;
@@ -141,8 +138,12 @@ make_builtin(const char *name_space, const awk_ext_func_t *funcinfo)
 	if (name == NULL || *name == '\0')
 		fatal(_("make_builtin: missing function name"));
 
+	if (count < 0)
+		fatal(_("make_builtin: negative argument count for function `%s'"),
+				name);
+
 	if (! is_valid_identifier(name))
-		return awk_false;
+		return false;
 
 	assert(name_space != NULL);
 	if (name_space[0] == '\0' || strcmp(name_space, awk_namespace) == 0) {
@@ -153,7 +154,7 @@ make_builtin(const char *name_space, const awk_ext_func_t *funcinfo)
 		install_name = estrdup(name, strlen(name));
 	} else {
 		if (! is_valid_identifier(name_space))
-			return awk_false;
+			return false;
 
 		if (check_special(name_space) >= 0)
 			fatal(_("make_builtin: cannot use gawk built-in `%s' as namespace name"), name_space);
@@ -175,23 +176,19 @@ make_builtin(const char *name_space, const awk_ext_func_t *funcinfo)
 			/* user-defined function */
 			fatal(_("make_builtin: cannot redefine function `%s'"), name);
 		} else if (f->type == Node_ext_func) {
-			/* multiple extension() calls etc. */
+			/* multiple extensions loaded */
 			if (do_lint && ! using_persistent_malloc)
 				lintwarn(_("make_builtin: function `%s' already defined"), name);
 			free((void *) install_name);
 			if (using_persistent_malloc) {
 				f->code_ptr->extfunc = funcinfo->function;
-				return awk_true;
+				return true;
 			}
-			return awk_false;
+			return false;
 		} else
 			/* variable name etc. */
 			fatal(_("make_builtin: function name `%s' previously defined"), name);
 	}
-
-	if (count < 0)
-		fatal(_("make_builtin: negative argument count for function `%s'"),
-				name);
 
 	b = bcalloc(Op_symbol, 1, 0);
 	b->extfunc = funcinfo->function;
@@ -202,7 +199,8 @@ make_builtin(const char *name_space, const awk_ext_func_t *funcinfo)
 	symbol = install_symbol(install_name, Node_ext_func);
 	symbol->code_ptr = b;
 	track_ext_func(install_name);
-	return awk_true;
+
+	return true;
 }
 
 /* get_argument --- get the i'th argument of a dynamically linked function */
@@ -215,7 +213,7 @@ get_argument(int i)
 	INSTRUCTION *pc;
 
 	pc = TOP()->code_ptr;		/* Op_ext_builtin instruction */
-	arg_count = pc->expr_count;	/* # of arguments supplied */
+	arg_count = pc->expr_count;	/* number of arguments supplied */
 
 	if (i < 0 || i >= arg_count)
 		return NULL;
@@ -229,12 +227,16 @@ get_argument(int i)
 			/* already a scalar, can no longer use it as array */
 			t->type = Node_var;
 			t->var_value = Nnull_string;
+
 			return t;
 		}
+
 		return t->orig_array; 	/* Node_var_new or Node_var_array */
 	}
+
 	if (t->type == Node_var)	/* See Case Node_var in setup_frame(), eval.c */
 		return Nnull_string;
+
 	/* Node_var_new, Node_var_array or Node_val */
 	return t;
 }
@@ -263,8 +265,10 @@ get_actual_argument(NODE *t, int i, bool want_array)
 				if (t->valref > 1)	// ADR: 2/2025: Can this happen?
 					unref(t);
 			}
+
 			t->type = Node_var;
 			t->var_value = dupnode(Nnull_string);
+
 			return t->var_value;
 		}
 	}
@@ -278,6 +282,7 @@ get_actual_argument(NODE *t, int i, bool want_array)
 			fatal(_("function `%s': argument #%d: attempt to use array as a scalar"),
 				fname, i + 1);
 	}
+
 	assert(t->type == Node_var_array || t->type == Node_val);
 	return t;
 }
@@ -298,21 +303,6 @@ load_ext(const char *name, const char *lib_name)
 	fatal(_("dynamic loading of libraries is not supported"));
 }
 #endif
-
-/* close_extensions --- execute extension cleanup routines */
-
-void
-close_extensions()
-{
-	SRCFILE *s;
-
-	if (srcfiles == NULL)
-		return;
-
-	for (s = srcfiles->next; s != srcfiles; s = s->next)
-		if (s->stype == SRC_EXTLIB && s->fini_func)
-               	        (*s->fini_func)();
-}
 
 /* is_valid_identifier --- return true if name is a valid simple identifier */
 
