@@ -38538,6 +38538,28 @@ variable is set to the value @samp{C} by typing @samp{set LC_ALL=C} at
 the shell prompt before invoking @command{gawk}).  This overrides the
 codepage-defined encoding of text.
 
+@cindex non-ASCII characters in command lines, and @command{gawk} on MS-Windows
+@cindex environment variables, non-ASCII characters on MS-Windows
+In addition, if @command{gawk} was built to use the legacy
+@file{msvcrt.dll} Windows run-time library, the support for UTF-8 and
+for characters outside of the system-wide codepage in the command-line
+arguments is limited due to restrictions of @file{msvcrt.dll} and of
+how Windows handles command-line arguments with non-ASCII characters.
+The result of these limitations is that you cannot use UTF-8 encoded
+non-ASCII characters in command-line arguments, even if the
+system-wide codepage is 65001; you must use the single-byte ANSI or
+two-byte CJK system-wide codepages, and you must encode the
+command-line arguments using the same codepage; any character outside
+of this codepage will be either mangled ore replaced with question
+marks.  The same limitations pertain to non-ASCII characters in
+environment variables.
+
+If @command{gawk} was built to use the newer @file{ucrtbase.dll}
+(a.k.a.@: ``UCRT'') run-time library, it should be free of the
+limitations regarding the use of non-ASCII characters in command-line
+arguments and environment variables, as long as your system-wide
+codepage is 65001.
+
 @cindex common extensions @subentry @code{BINMODE} variable
 @cindex extensions @subentry common @subentry @code{BINMODE} variable
 @cindex differences in @command{awk} and @command{gawk} @subentry @code{BINMODE} variable
