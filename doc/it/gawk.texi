@@ -7136,6 +7136,7 @@ sono nell'intervallo ASCII.
 
 @cindex espressioni @subentry tra parentesi quadre @subentry elementi di collazione
 @cindex espressioni @subentry tra parentesi quadre @subentry non-ASCII
+@cindex non-Ascci @subentry espressioni tra parentesi quadre
 @cindex elementi @subentry di collazione
 In espressioni tra parentesi quadre possono apparire due ulteriori sequenze
 speciali.  Riguardano insiemi di caratteri non-ASCII, che possono avere
@@ -42222,7 +42223,7 @@ vari sistemi non-Unix.
 @node Installazione su PC
 @appendixsubsec Installazione su MS-Windows
 
-@cindex PC @subentry @command{gawk} su MS-Windows
+@cindex PC @subentry @command{gawk} in MS-Windows
 @cindex sistemi operativi @subentry per PC @subentry @command{gawk} su
 @cindex installare @command{gawk} @subentry su sistemi operativi per PC
 Questa sezione tratta dell'installazione e uso di @command{gawk}
@@ -42247,7 +42248,7 @@ Vedere anche il file @file{README_d/README.pc} nella distribuzione.
 
 @node Installazione binaria su PC
 @appendixsubsubsec Installare una distribuzione predisposta per sistemi MS-Windows
-@cindex installare @command{gawk} @subentry su MS-Windows
+@cindex installare @command{gawk} @subentry in MS-Windows
 
 @cindex @env{PATH} (variabile d'ambiente)
 @cindex variabile d'ambiente @subentry @env{PATH}
@@ -42266,7 +42267,7 @@ Il file @file{README_d/README.pc} nella distribuzione @command{gawk}
 contiene ulteriori annotazioni, e il file @file{pc/Makefile} contiene
 informazioni importanti sulle opzioni di compilazione.
 
-@cindex compilare @command{gawk} @subentry per MS-Windows
+@cindex compilare @command{gawk} @subentry in MS-Windows
 Per compilare @command{gawk} per Windows32, occorre copiare i file
 dalla directory @file{pc} (@emph{tranne} il file @file{ChangeLog}) alla
 directory che contiene il resto dei sorgenti di @command{gawk}, e quindi
@@ -42292,7 +42293,7 @@ particolare per visualizzare le traduzioni dei messaggi.
 
 @node Uso su PC
 @appendixsubsubsec Usare @command{gawk} su MS-Windows
-@cindex PC @subentry @command{gawk} su MS-Windows
+@cindex PC @subentry @command{gawk} in MS-Windows
 @cindex MS-Windows @subentry subentry @command{gawk} su
 
 L'informazione in questa sezione si applica alla versione di @command{gawk}
@@ -42409,6 +42410,32 @@ localizzazione @code{"C"} (cioè, quando la variabile d'ambiente
 @samp{set LC_ALL=C} alla shell, prima di invocare @command{gawk}).
 Fare questo prevale sulla codifica di testo definita tramite le
 @dfn{codepage}.
+
+@cindex non-ASCII @subentry caratteri sulla riga di comando @command{gawk}, in MS-Windows
+@cindex variabile d'ambiente @subentry caratteri non-ASCII @subentry in MS-Windows
+
+Inoltre, se @command{gawk} è stato compilato in modo da utilizzare, quando
+viene eseguito, la tradizionale libreria Windows @file{msvcrt.dll}, il
+supporto per la codifica UTF-8 e per caratteri non inclusi nella
+@dfn{codepage} di sistema in uso, per quanto riguarda gli argomenti passati a
+@command{gawk} nella riga di comando, è limitata a causa delle limitazione del
+file @file{msvcrt.dll} e di come Windows gestisce gli argomenti sulla riga di
+comando che non siano caratteri ASCII. Il risultato di tali limitazioni è che
+non si possono usare caratteri non-ASCII codificati secondo UTF-8 sulla riga
+di comando, neppure nel caso in cui la @dfn{codepage} di sistema sia 65001
+[ossia, UTF-8]; bisogna usare a livello di sistema delle @dfn{codepage} ANSI a
+carattere singolo, oppure delle @dfn{codepage} CJK a carattere doppio, e
+codificare gli argomenti della riga di comando usando la stessa
+@dfn{codepage}; ogni carattere che non sia previsto nella @dfn{codepage} in
+uso sarà gestito impropriamente, oppure rimpiazzato da un punto interrogativo
+("?").  Le stesse limitazioni valgono per i caratteri non-ASCII presenti
+nei valori delle variabili d'ambiente.
+
+Se invece @command{gawk} è stato compilato in modo da utilizzare, quando
+viene eseguito, il nuovo file @file{ucrtbase.dll} (noto anche come ``UCRT''),
+non ci dovrebbero essere limitazioni all'uso di caratteri non-ASCII
+sulla riga di comando e nelle variabili d'ambiente, sempre che la
+@dfn{codepage} in uso sia la 65001.
 
 @cindex estensioni comuni @subentry variabile @code{BINMODE}
 @cindex differenze tra @command{awk} e @command{gawk} @subentry variabile @code{BINMODE}
