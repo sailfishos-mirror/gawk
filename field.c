@@ -1564,7 +1564,7 @@ choose_fs_function:
 	} else if (fs->stlen > 1 || (fs->flags & REGEX) != 0) {
 		if (fs->wstlen == 1 && RS_is_null) {
 			// it's a single character, need to have newline match also
-			sprintf(buf, "%.*s|\n", fs->stlen, fs->stptr);
+			sprintf(buf, "%.*s|\n", (int) fs->stlen, fs->stptr);
 		}
 
 		set_parser(re_parse_field);
