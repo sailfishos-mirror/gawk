@@ -472,6 +472,8 @@ main(int argc, char **argv)
 	if (do_intl)
 		exit(EXIT_SUCCESS);
 
+	update_root_pointers();	// stuff that needs saving after parsing the program.
+
 	set_current_namespace(awk_namespace);
 
 	install_builtins();

@@ -67,7 +67,6 @@ extern long random(void);
 extern void srandom(unsigned long seed);
 
 extern NODE **args_array;
-extern int max_args;
 extern NODE **fields_arr;
 extern bool output_is_tty;
 extern FILE *output_fp;

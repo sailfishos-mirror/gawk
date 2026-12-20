@@ -1608,6 +1608,7 @@ extern int register_exec_hook(Func_pre_exec preh, Func_post_exec posth);
 extern NODE **r_get_field(NODE *n, Func_ptr *assign, bool reference);
 extern void elem_new_reset(NODE *n);
 extern NODE *elem_new_to_scalar(NODE *n);
+extern int max_args;	// max args to print or printf
 /* ext.c */
 extern NODE *do_ext(int nargs);
 void load_ext(const char *name, const char *lib_name);
@@ -1855,6 +1856,7 @@ extern bool check_param_names(void);
 extern bool is_all_upper(const char *name);
 extern void pma_mpfr_check(void);
 extern void pma_save_free_lists(void);
+extern void update_root_pointers(void);
 
 /* awkmem.c */
 extern INSTRUCTION *bcalloc(OPCODE op, int size, int srcline);

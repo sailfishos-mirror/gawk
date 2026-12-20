@@ -302,10 +302,10 @@ uninitialized_scalar:
 				t2 = force_string(t2);
 
 				if (t1 == func_table) {
-					fatal(_("reference to uninitialized element `%s[\"%.*s\"] is not allowed'"),
+					fatal(_("reference to uninitialized element `%s[\"%.*s\"]' is not allowed"),
 						"FUNCTAB", (int) t2->stlen, t2->stptr);
 				} else if (t1 == symbol_table) {
-					fatal(_("reference to uninitialized element `%s[\"%.*s\"] is not allowed'"),
+					fatal(_("reference to uninitialized element `%s[\"%.*s\"]' is not allowed"),
 						"SYMTAB", (int) t2->stlen, t2->stptr);
 				} else if (do_lint) {
 					lintwarn(_("reference to uninitialized element `%s[\"%.*s\"]'"),
@@ -385,10 +385,10 @@ uninitialized_scalar:
 				t2 = force_string(t2);
 
 				if (t1 == func_table) {
-					fatal(_("reference to uninitialized element `%s[\"%.*s\"] is not allowed'"),
+					fatal(_("reference to uninitialized element `%s[\"%.*s\"]' is not allowed"),
 						"FUNCTAB", (int) t2->stlen, t2->stptr);
 				} else if (t1 == symbol_table) {
-					fatal(_("reference to uninitialized element `%s[\"%.*s\"] is not allowed'"),
+					fatal(_("reference to uninitialized element `%s[\"%.*s\"]' is not allowed"),
 						"SYMTAB", (int) t2->stlen, t2->stptr);
 				} else if (do_lint) {
 					/*

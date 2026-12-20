@@ -42,7 +42,6 @@ struct flags {
 	bool negative;
 };
 
-extern int max_args;
 extern NODE **args_array;
 extern FILE *output_fp;
 

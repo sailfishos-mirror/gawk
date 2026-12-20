@@ -1,3 +1,39 @@
+2026-12-20         Arnold D. Robbins     <arnold@skeeve.com>
+
+	Fix a large number of small bugs, found by Claude Code,
+	reported by Hermann Peifer <peifer@gmx.eu>.
+
+	Fix an issue with print in functions when called from a
+	second load:
+
+	* awk.h (max_args): Move decl here. Remove extern decl elsewhere
+	(update_root_pointers): Add function declaration.
+	* builtin.c (max_args): Remove declaration.
+	* main.c (main): Call udpate_root_pointers() after parsing
+	the program.
+	* printf.c (max_args): Remove declaration.
+	* symbol.c (struct root_pointers): Add max_args element
+	(init_symbol_table): Set it to zero or set max_args from it.
+	(update_root_pointers): New routine.
+
+	Fix an issue mixing PMA and extensions:
+
+	* ext.c (search_ext_list): Set last_ext when extension_list
+	is not NULL.
+
+	Unrelated:
+
+	* interpret.h (r_interpret): Fix formatting in some error messages.
+
+	Unrelated x 2:
+
+	* str_array.c (env_clear): Set environ to point to an array
+	with a null pointer instead of setting it directly to NULL.
+	This avoids problems on macOS deleting ENVIRON and then
+	setting a value in it.
+	(env_store): If the value is a pure number, force it to
+	string first.
+
 2026-12-19         Arnold D. Robbins     <arnold@skeeve.com>
 
 	* field.c (choose_fs_function): Cast fs->stlen to int for

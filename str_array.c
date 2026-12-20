@@ -831,8 +831,11 @@ env_clear(NODE *symbol, NODE *subs)
 {
 	extern char **environ;
 	NODE **val = str_clear(symbol, subs);
+	static char *null_array[] = { NULL };
 
-	environ = NULL;	/* ZAP! */
+	// 12/2026: Can't just set environ to NULL.
+	// macos libc can't hack it.
+	environ = null_array;
 
 	/* str_clear zaps the vtable, reset it */
 	symbol->array_funcs = & env_array_func;
@@ -849,6 +852,9 @@ env_store(NODE *symbol, NODE *subs)
 	const char *newval;
 
 	assert(val != NULL);
+
+	if ((*val)->flags & NUMBER)
+		force_string(*val);
 
 	newval = (*val)->stptr;
 	if (newval == NULL)

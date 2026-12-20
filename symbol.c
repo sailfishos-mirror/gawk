@@ -57,6 +57,7 @@ struct root_pointers {
 	bool first;
 	struct extension *ext_list;
 	const char *version_string;
+	int max_args;
 } *root_pointers = NULL;
 
 /* init_the_tables --- deal with the tables for in memory use */
@@ -106,6 +107,7 @@ init_symbol_table()
 		root_pointers->version_string = estrdup(version_string, strlen(version_string));
 		root_pointers->first = true;
 		root_pointers->mpfr = 0;
+		root_pointers->max_args = 0;
 		pma_set_root(root_pointers);
 	} else {
 		// this is the next time, get the saved pointers and put them back in place
@@ -114,6 +116,7 @@ init_symbol_table()
 		symbol_table = root_pointers->symbol_table;
 		extension_list = root_pointers->ext_list;
 		memcpy(nextfree, root_pointers->nextfree, sizeof(nextfree));
+		max_args = root_pointers->max_args;
 
 		// still need to set this one up as usual
 		getnode(param_table);
@@ -124,6 +127,19 @@ init_symbol_table()
 					root_pointers->version_string,
 					version_string);
 	}
+}
+
+/* update_root_pointers --- update stuff after parsing the program */
+
+void
+update_root_pointers(void)
+{
+	if (! using_persistent_malloc)
+		return;
+
+	if (root_pointers->max_args < max_args)
+		root_pointers->max_args = max_args;
+	// set any others here
 }
 
 /* pma_mpfr_check --- check that -M is same between invocations */

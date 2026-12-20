@@ -42,6 +42,10 @@ search_ext_list(const char *name, const char *lib_name)
 {
 	struct extension *p;
 
+	// this is true the second time around for a PMA file
+	if (last_ext == NULL && extension_list != NULL)
+		last_ext = extension_list;
+
 	for (p = extension_list; p != NULL; p = p->next) {
 		if (strcmp(p->name, name) == 0) {
 			if (strcmp(p->path, lib_name) != 0)
