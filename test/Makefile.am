@@ -646,6 +646,9 @@ EXTRA_DIST = \
 	gsubtst8.awk \
 	gsubtst8.in \
 	gsubtst8.ok \
+	gsubtst9.awk \
+	gsubtst9.in \
+	gsubtst9.ok \
 	gtlnbufv.awk \
 	hello.awk \
 	hex.awk \
@@ -1732,6 +1735,7 @@ BASIC_TESTS = \
 	getline getline2 getline3 getline4 getline5 getlnbuf getlnfa getnr2tb \
 	getnr2tm greek-equiv greek-utf gsubasgn gsubnulli18n gsubtest gsubtst2 \
 	gsubtst3 gsubtst4 gsubtst5 gsubtst6 gsubtst7 gsubtst8 \
+	gsubtst9 \
 	hex hex2 hex3 hsprint \
 	inpref inputred intest intprec iobug1 \
 	leaddig leadnl litoct longsub longwrds \

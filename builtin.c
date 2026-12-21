@@ -2121,7 +2121,8 @@ do_sub(int nargs, unsigned int flags)
 				if (j != (size_t) -1 && j != (size_t) -2 && j >= 1) {
 					for (i = 0; i < j; i++)
 						*bp++ = *matchend++;
-				}
+				} else	// it's a bad single byte, skip over it
+					*bp++ = *matchend++;
 			}
 		}
 		textlen = text + textlen - matchend;
