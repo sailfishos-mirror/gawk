@@ -41,20 +41,6 @@
 #endif
 #endif
 
-/* Junk for dfa.[ch] */
-/* The __pure__ attribute was added in gcc 2.96.  */
-#if __GNUC__ > 2 || (__GNUC__ == 2 && __GNUC_MINOR__ >= 96)
-# define _GL_ATTRIBUTE_PURE __attribute__ ((__pure__))
-#else
-# define _GL_ATTRIBUTE_PURE /* empty */
-#endif
-#define FLEXIBLE_ARRAY_MEMBER	1
-#define xreallocarray xnrealloc
-#define xizalloc xzalloc
-#define xicalloc xcalloc
-#define xirealloc xrealloc
-#define ximalloc xmalloc
-
 #ifdef USE_PERSISTENT_MALLOC
 #include <stdlib.h>
 #include "pma.h"
