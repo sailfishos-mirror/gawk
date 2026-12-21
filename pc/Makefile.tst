@@ -244,6 +244,7 @@ GAWK_EXT_TESTS = \
 	indirectbuiltin10 \
 	indirectcall3 intarray iolint isarrayunset \
 	lint lintexp lintindex lintint lintlength lintplus lintplus2 lintplus3 \
+	lintindexarr \
 	lintset lintsubarray linttypeof lintwarn \
 	manyfiles match1 match2 match3 mdim1 mdim2 mdim3 mdim4 mdim5 mdim6 mdim7 \
 	mdim8 mdim9 memleak2 memleak3 mixed1 mktime modifiers muldimposix \
@@ -301,7 +302,7 @@ NEED_LINT = \
 	divzero defref fmtspcl lintexp lintindex lintint lintlength \
 	lintplus lintplus2 lintplus3 lintwarn noeffect nofmtch nonl \
 	shadow uninit2 lintsubarray linttypeof uninit3 uninit4 \
-	nsextlint \
+	nsextlint lintindexarr \
 	uninit5 uninitialized
 
 
@@ -3368,6 +3369,11 @@ lintplus2:
 lintplus3:
 	@echo $@; $(CHCP) $(ORIGCP)
 	@-AWKPATH="$(srcdir)" $(AWK) -f $@.awk  --lint < "$(srcdir)"/$@.in >_$@ 2>&1 || echo EXIT CODE: $$? >>_$@
+	@-$(srcdir)/checkmany.sh "$@" "$(srcdir)"
+
+lintindexarr:
+	@echo $@; $(CHCP) $(ORIGCP)
+	@-AWKPATH="$(srcdir)" $(AWK) -f $@.awk  --lint >_$@ 2>&1 || echo EXIT CODE: $$? >>_$@
 	@-$(srcdir)/checkmany.sh "$@" "$(srcdir)"
 
 lintset:

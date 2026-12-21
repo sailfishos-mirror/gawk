@@ -74,12 +74,8 @@ extern FILE *output_fp;
 static int gawk_system(const char *command);
 
 #define POP_TWO_SCALARS(s1, s2) \
-s2 = POP_SCALAR(); \
-s1 = POP(); \
-do { if (s1->type == Node_var_array) { \
-DEREF(s2); \
-fatal(_("attempt to use array `%s' in a scalar context"), array_vname(s1)); \
-}} while (false)
+	s2 = POP_SCALAR(); \
+	s1 = POP_SCALAR();
 
 
 /* check argument counts --- for use when called indirectly */
