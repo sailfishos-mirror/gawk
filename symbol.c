@@ -75,6 +75,7 @@ init_the_tables(void)
 	func_table = install_symbol(estrdup("FUNCTAB", 7), Node_var_array);
 	func_table->flags |= NO_EXT_SET;
 	symbol_table = install_symbol(estrdup("SYMTAB", 6), Node_var_array);
+	symbol_table->flags |= NO_EXT_SET;
 	installing_specials = false;
 }
 
