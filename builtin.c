@@ -889,6 +889,10 @@ do_strftime(int nargs)
 			if (clock_val < 0 && fclock > 0) {
 				if (do_lint)
 					lintwarn(_("strftime: second argument less than 0 or too big for time_t"));
+				DEREF(t2);
+				tmp = POP_SCALAR();	// clear the stack
+				DEREF(tmp);
+
 				return make_string("", 0);
 			}
 
@@ -896,6 +900,11 @@ do_strftime(int nargs)
 			if (clock_val < time_t_min || clock_val > time_t_max) {
 				if (do_lint)
 					lintwarn(_("strftime: second argument out of range for time_t"));
+
+				DEREF(t2);
+				tmp = POP_SCALAR();	// clear the stack
+				DEREF(tmp);
+
 				return make_string("", 0);
 			}
 

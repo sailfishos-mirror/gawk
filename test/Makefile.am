@@ -1461,6 +1461,8 @@ EXTRA_DIST = \
 	strfieldnum.in \
 	strfieldnum.ok \
 	strftime.awk \
+	strftime2.awk \
+	strftime2.ok \
 	strftlng.awk \
 	strftlng.ok \
 	strftfld.awk \
@@ -1819,6 +1821,7 @@ GAWK_EXT_TESTS = \
 	symtab11 symtab12 \
 	symtab13 \
 	switch3 \
+	strftime2 \
 	timeout typedregex1 typedregex2 typedregex3 typedregex4 \
 	typedregex5 typedregex6 typeof1 typeof2 typeof3 typeof4 typeof5 \
 	typeof6 typeof7 typeof8 typeof9 \
@@ -1904,6 +1907,7 @@ NEED_LOCALE_EN = \
 	mbprintf5 \
 	commas2 \
 	fsonemb \
+	gsubtst9 \
 	backbigs1 backsmalls1 backsmalls2 case-check commas concat4 dfamb1 greek-equiv \
 	greek-utf gsubnulli18n ignrcas2 lc_num1 mbfw1 mbprintf1 mbprintf3 mbprintf4 \
 	mbstr1 mbstr2 mtchi18n2 ordchr posix_compare printhuge reint2 rri1 subamp \
