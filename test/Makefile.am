@@ -264,6 +264,9 @@ EXTRA_DIST = \
 	csv3.awk \
 	csv3.in \
 	csv3.ok \
+	csv4.awk \
+	csv4.in \
+	csv4.ok \
 	csvodd.awk \
 	csvodd.in \
 	csvodd.ok \
@@ -1779,6 +1782,7 @@ GAWK_EXT_TESTS = \
 	backw badargs beginfile1 beginfile2 binmode1 \
 	charasbytes clos1way clos1way2 clos1way3 clos1way4 clos1way5 \
 	clos1way6 colonwarn crlf csv1 csv2 csv3 csvodd \
+	csv4 \
 	dbugarray1 dbugarray2 dbugarray3 dbugarray4 dbugeval dbugeval2 \
 	dbugeval3 dbugeval4 dbugtypedre1 dbugtypedre2 delmessy delsub \
 	dbugbadcmd dbugbreak \
@@ -1894,7 +1898,7 @@ NEED_TRADITIONAL = litoct tradanch
 NEED_PMA = pma
 
 # List of tests that need --csv
-NEED_CSV = csv1 csv2 csv3 csvodd
+NEED_CSV = csv1 csv2 csv3 csv4 csvodd
 
 # Lists of tests that run a shell script
 RUN_SHELL = exit fflush localenl modifiers next randtest rtlen rtlen01

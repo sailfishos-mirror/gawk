@@ -870,10 +870,11 @@ comma_parse_field(long up_to,	/* parse only up to this field number */
 
 		if (scan == *buf) {
 			scan++;
-			continue;
+			goto check_for_end;
 		}
 
 		scan++;
+	check_for_end:
 		if (scan == end) {	/* FS at end of record */
 			(*set)(++nf, newfield, 0L, n);
 			break;

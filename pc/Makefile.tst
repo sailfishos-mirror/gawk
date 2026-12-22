@@ -225,6 +225,7 @@ GAWK_EXT_TESTS = \
 	backw badargs beginfile1 beginfile2 binmode1 \
 	charasbytes clos1way clos1way2 clos1way3 clos1way4 clos1way5 \
 	clos1way6 colonwarn crlf csv1 csv2 csv3 csvodd \
+	csv4 \
 	dbugarray1 dbugarray2 dbugarray3 dbugarray4 dbugeval dbugeval2 \
 	dbugeval3 dbugeval4 dbugtypedre1 dbugtypedre2 delmessy delsub \
 	dbugbadcmd dbugbreak \
@@ -267,6 +268,7 @@ GAWK_EXT_TESTS = \
 	symtab11 symtab12 \
 	symtab13 \
 	switch3 \
+	strftime2 \
 	timeout typedregex1 typedregex2 typedregex3 typedregex4 \
 	typedregex5 typedregex6 typeof1 typeof2 typeof3 typeof4 typeof5 \
 	typeof6 typeof7 typeof8 typeof9 \
@@ -341,7 +343,7 @@ NEED_TRADITIONAL = litoct tradanch
 NEED_PMA = pma
 
 # List of tests that need --csv
-NEED_CSV = csv1 csv2 csv3 csvodd
+NEED_CSV = csv1 csv2 csv3 csv4 csvodd
 
 # Lists of tests that run a shell script
 RUN_SHELL = exit fflush localenl modifiers next randtest rtlen rtlen01
@@ -2942,6 +2944,11 @@ csvodd:
 	@-AWKPATH="$(srcdir)" $(AWK) -f $@.awk  --csv < "$(srcdir)"/$@.in >_$@ 2>&1 || echo EXIT CODE: $$? >>_$@
 	@-$(srcdir)/checkmany.sh "$@" "$(srcdir)"
 
+csv4:
+	@echo $@; $(CHCP) $(ORIGCP)
+	@-AWKPATH="$(srcdir)" $(AWK) -f $@.awk  --csv < "$(srcdir)"/$@.in >_$@ 2>&1 || echo EXIT CODE: $$? >>_$@
+	@-$(srcdir)/checkmany.sh "$@" "$(srcdir)"
+
 dbugarray1:
 	@echo $@; $(CHCP) $(ORIGCP)
 	@-AWKPATH="$(srcdir)" $(AWK) -f $@.awk  --debug < "$(srcdir)"/$@.in >_$@ 2>&1 || echo EXIT CODE: $$? >>_$@
@@ -3857,6 +3864,11 @@ symtab13:
 	@-$(srcdir)/checkmany.sh "$@" "$(srcdir)"
 
 switch3:
+	@echo $@; $(CHCP) $(ORIGCP)
+	@-AWKPATH="$(srcdir)" $(AWK) -f $@.awk  >_$@ 2>&1 || echo EXIT CODE: $$? >>_$@
+	@-$(srcdir)/checkmany.sh "$@" "$(srcdir)"
+
+strftime2:
 	@echo $@; $(CHCP) $(ORIGCP)
 	@-AWKPATH="$(srcdir)" $(AWK) -f $@.awk  >_$@ 2>&1 || echo EXIT CODE: $$? >>_$@
 	@-$(srcdir)/checkmany.sh "$@" "$(srcdir)"
