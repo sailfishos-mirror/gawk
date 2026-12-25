@@ -2534,11 +2534,11 @@ Ottiene il valore corrente di uno @dfn{scalar cookie}.
 Una volta ottenuto lo @dfn{scalar cookie} usando @code{sym_lookup()}, si
 può usare questa funzione per accedere al valore della variabile in modo
 più efficiente.
-restituisce "false" [falso] se il valore non è disponibile.
+Restituisce "false" [falso] se il valore non è disponibile.
 
 @item awk_bool_t sym_update_scalar(awk_scalar_t cookie, awk_value_t *valore);
 Aggiorna il valore associato con uno @dfn{scalar cookie}.
-restituisce "false" [falso] se il nuovo valore non è del tipo @code{AWK_STRING},
+Restituisce "false" [falso] se il nuovo valore non è del tipo @code{AWK_STRING},
 @code{AWK_STRNUM}, @code{AWK_REGEX} @code{AWK_BOOL} o @code{AWK_NUMBER}.
 Anche in questo caso, le variabili predefinite non possono essere aggiornate.
 @end table
@@ -2859,7 +2859,7 @@ Le funzioni seguenti permettono di gestire singoli elementi di un vettore:
 Per il vettore rappresentato da @code{a_cookie}, restituisce in @code{*count}
 il numero di elementi in esso contenuti.  Ogni sottovettore è conteggiato come
 se fosse un solo elemento.
-restituisce "false" [falso] se si verifica un errore.
+Restituisce "false" [falso] se si verifica un errore.
 
 @item awk_bool_t get_array_element(awk_array_t a_cookie,
 @itemx @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ const awk_value_t *const index,
@@ -2868,7 +2868,7 @@ restituisce "false" [falso] se si verifica un errore.
 Per il vettore rappresentato da @code{a_cookie}, restituisce in @code{*risultato}
 il valore dell'elemento il cui indice è @code{index}.
 @code{desiderato} specifica il tipo di valore che si vuole ritrovare.
-restituisce "false" [falso] se @code{desiderato} non coincide con il tipo di dato o
+Restituisce "false" [falso] se @code{desiderato} non coincide con il tipo di dato o
 se @code{index} non è nel vettore (@pxref{table-value-types-returned}).
 
 Il valore per @code{index} può essere numerico, nel qual caso @command{gawk}
@@ -2902,7 +2902,7 @@ il valore @code{value} da @code{element}. Questa è una macro di utilità.
 @itemx @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ @ const awk_value_t* const index);
 Elimina dal vettore, rappresentato da @code{a_cookie}, l'elemento con
 l'indice specificato.
-restituisce "true" [vero] se l'elemento è stato rimosso o @dfn{false} se
+Restituisce "true" [vero] se l'elemento è stato rimosso o @dfn{false} se
 l'elemento non era presente nel vettore.
 @end table
 
@@ -2916,15 +2916,18 @@ creare un nuovo vettore e aggiungervi elementi.
 
 @item awk_bool_t clear_array(awk_array_t a_cookie);
 Svuota il vettore rappresentato da @code{a_cookie}.
-restituisce "false" [falso] in presenza di qualche tipo di problema, @dfn{true}
+Restituisce "false" [falso] in presenza di qualche tipo di problema, @dfn{true}
 [vero] in caso contrario.  Il vettore in quanto tale resta disponibile
 e può essere utilizzato ancora, ma non ha alcun elemento.
 Questo equivale a usare l'istruzione @code{delete}.
 
+I vettori @code{FUNCTAB} e @code{SYMTAB} non possono essere svuotati
+usando questa funzione.
+
 @item awk_bool_t destroy_array(awk_array_t a_cookie);
 Svuota il vettore rappresentato da @code{a_cookie} e rilascia il vettore
 allocato da @code{create_array}.
-restituisce "false" [falso] in presenza di qualche tipo di problema, @dfn{true}
+Restituisce "false" [falso] in presenza di qualche tipo di problema, @dfn{true}
 [vero] in caso contrario.
 Il vettore non esiste più e non può essere più usato.
 
@@ -2936,7 +2939,7 @@ Per il vettore rappresentato da @code{a_cookie}, crea una struttura
 @code{awk_flat_array_t} e la riempie con indici e valori del tipo richiesto.
 Imposta il puntatore il cui indirizzo è passato in @code{data} per puntare a
 questa struttura.
-restituisce "true" [vero] se tutto va bene o @dfn{false} in caso contrario.
+Restituisce "true" [vero] se tutto va bene o @dfn{false} in caso contrario.
 @ifset FOR_PRINT
 Vedere la prossima sezione
 @end ifset
