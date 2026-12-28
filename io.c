@@ -450,7 +450,8 @@ nextfile(IOBUF **curfile, bool skipping)
 
 	for (; i < get_number_si(ARGC_node->var_value);  i++) {
 		tmp = make_number(i);
-		(void) force_string(tmp);
+		NODE *n = force_string(tmp);
+		assert(n == tmp);
 		arg = in_array(ARGV_node, tmp);
 		unref(tmp);
 		if (arg == NULL || arg->stlen == 0)

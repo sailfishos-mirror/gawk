@@ -186,6 +186,7 @@ BASIC_TESTS = \
 	gsubtst9 \
 	hex hex2 hex3 hsprint \
 	inpref inputred intest intprec iobug1 \
+	inf-nan-str \
 	leaddig leadnl litoct longsub longwrds \
 	manglprm match4 match5 matchbadarg1 matchbadarg2 matchuninitialized \
 	math membug1 memleak memleak4 messages minusstr mmap8k \
@@ -1953,6 +1954,11 @@ intprec:
 	@-$(srcdir)/checkmany.sh "$@" "$(srcdir)"
 
 iobug1:
+	@echo $@; $(CHCP) $(ORIGCP)
+	@-AWKPATH="$(srcdir)" $(AWK) -f $@.awk  >_$@ 2>&1 || echo EXIT CODE: $$? >>_$@
+	@-$(srcdir)/checkmany.sh "$@" "$(srcdir)"
+
+inf-nan-str:
 	@echo $@; $(CHCP) $(ORIGCP)
 	@-AWKPATH="$(srcdir)" $(AWK) -f $@.awk  >_$@ 2>&1 || echo EXIT CODE: $$? >>_$@
 	@-$(srcdir)/checkmany.sh "$@" "$(srcdir)"

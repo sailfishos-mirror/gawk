@@ -422,6 +422,7 @@ cmp_nodes(NODE *t1, NODE *t2, bool use_strcmp)
 	int ret = 0;
 	size_t len1, len2;
 	int l, ldiff;
+	NODE *n1, *n2;
 
 	if (t1 == t2)
 		return 0;
@@ -432,33 +433,37 @@ cmp_nodes(NODE *t1, NODE *t2, bool use_strcmp)
 	if ((t1->flags & NUMBER) != 0 && (t2->flags & NUMBER) != 0)
 		return cmp_numbers(t1, t2);
 
-	(void) force_string(t1);
-	(void) force_string(t2);
-	len1 = t1->stlen;
-	len2 = t2->stlen;
-	ldiff = len1 - len2;
-	if (len1 == 0 || len2 == 0)
-		return ldiff;
+	n1 = force_string(t1);
+	n2 = force_string(t2);
 
-	if (do_posix && ! use_strcmp)
-		return posix_compare(t1, t2);
+	len1 = n1->stlen;
+	len2 = n2->stlen;
+	ldiff = len1 - len2;
+	if (len1 == 0 || len2 == 0) {
+		ret = ldiff;
+		goto done;
+	}
+
+	if (do_posix && ! use_strcmp) {
+		ret = posix_compare(n1, n2);
+		goto done;
+	}
 
 	l = (ldiff <= 0 ? len1 : len2);
 	if (IGNORECASE) {
-		const unsigned char *cp1 = (const unsigned char *) t1->stptr;
-		const unsigned char *cp2 = (const unsigned char *) t2->stptr;
+		const unsigned char *cp1 = (const unsigned char *) n1->stptr;
+		const unsigned char *cp2 = (const unsigned char *) n2->stptr;
 		char save1, save2;
 
-		str_terminate(t1, save1);
-		str_terminate(t2, save2);
-
+		str_terminate(n1, save1);
+		str_terminate(n2, save2);
 
 		if (gawk_mb_cur_max > 1) {
-			t1->stptr[t1->stlen] = t2->stptr[t2->stlen] = '\0';
+			n1->stptr[n1->stlen] = n2->stptr[n2->stlen] = '\0';
 			ret = strncasecmpmbs((const unsigned char *) cp1,
 					     (const unsigned char *) cp2, l);
-			str_restore(t1, save1);
-			str_restore(t2, save2);
+			str_restore(n1, save1);
+			str_restore(n2, save2);
 		} else {
 			for (ret = 0; l-- > 0 && ret == 0; cp1++, cp2++)
 				ret = tolower(*cp1) - tolower(*cp2);
@@ -467,6 +472,12 @@ cmp_nodes(NODE *t1, NODE *t2, bool use_strcmp)
 		ret = memcmp(t1->stptr, t2->stptr, l);
 
 	ret = ret == 0 ? ldiff : ret;
+
+done:
+	if (n1 != t1)
+		unref(n1);
+	if (n2 != t2)
+		unref(t2);
 	return ret;
 }
 

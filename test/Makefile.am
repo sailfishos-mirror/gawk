@@ -724,6 +724,8 @@ EXTRA_DIST = \
 	indirectcall.awk \
 	indirectcall.in \
 	indirectcall.ok \
+	inf-nan-str.awk \
+	inf-nan-str.ok \
 	inf-nan-torture.awk \
 	inf-nan-torture.in \
 	inf-nan-torture.ok \
@@ -1743,6 +1745,7 @@ BASIC_TESTS = \
 	gsubtst9 \
 	hex hex2 hex3 hsprint \
 	inpref inputred intest intprec iobug1 \
+	inf-nan-str \
 	leaddig leadnl litoct longsub longwrds \
 	manglprm match4 match5 matchbadarg1 matchbadarg2 matchuninitialized \
 	math membug1 memleak memleak4 messages minusstr mmap8k \

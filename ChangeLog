@@ -1,3 +1,16 @@
+2026-12-28         Arnold D. Robbins     <arnold@skeeve.com>
+
+	* eval.c (cmp_nodes): Save result of force_string() on both
+	values in separate pointers and use that for all tests. Release
+	the result at the end.	 Inf and Nan were comparing equal to "".
+	Thanks to Jason C. Kwan for the report.
+
+	While at it, check for other places where force_string() was cast
+	to void.
+
+	* builtin.c (do_sub): Check result on glob_flag.
+	* Io.c (nextfile): Check result of force_string() and assert.
+
 2026-12-22         Arnold D. Robbins     <arnold@skeeve.com>
 
 	* builtin.c (do_strftime): If the clock value is out of

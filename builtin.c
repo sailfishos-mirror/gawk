@@ -1859,10 +1859,12 @@ do_sub(int nargs, unsigned int flags)
 			else
 				how_many = LONG_MAX;
 			if (d <= 0) {
-				(void) force_string(glob_flag);
+				NODE *n = force_string(glob_flag);
 				warning(_("gensub: third argument `%.*s' treated as 1"),
-						(int) glob_flag->stlen,
-						glob_flag->stptr);
+						(int) n->stlen,
+						n->stptr);
+				if (n != glob_flag)
+					unref(n);
 			}
 		}
 		DEREF(glob_flag);
