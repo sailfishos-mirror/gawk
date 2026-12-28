@@ -223,7 +223,10 @@ do_inplace_end(int nargs, awk_value_t *result, struct awk_ext_func *unused)
 		return make_number(0, result);
 	}
 
-	fflush(stdout);
+	errno = 0;
+	if (fflush(stdout) != 0)
+		fatal(ext_id, _("inplace::end: fflush(\"%s\") failed (%s)"),
+			state.tname, strerror(errno));
 	if (dup2(state.default_stdout, STDOUT_FILENO) < 0)
 		fatal(ext_id, _("inplace::end: dup2(%d, stdout) failed (%s)"),
 			state.default_stdout, strerror(errno));
