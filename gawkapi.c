@@ -1106,6 +1106,11 @@ api_set_array_element(awk_array_t a_cookie,
 		(void) force_string(tmp);
 		elem->vname = estrdup(tmp->stptr, tmp->stlen);
 	}
+
+	NODE **lhs = assoc_lookup(array, tmp);
+	if ((*lhs)->type == Node_var_array)
+		fatal(_("attempt to set array element that is a subarray"));
+
 	assoc_set(array, tmp, elem);
 
 	return awk_true;
