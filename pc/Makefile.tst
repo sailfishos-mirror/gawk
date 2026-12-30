@@ -261,6 +261,7 @@ GAWK_EXT_TESTS = \
 	profile7 profile8 profile9 profile10 profile11 profile12 profile13 \
 	profile14 profile15 profile16 profile17 pty1 pty2 \
 	re_test rebuf regexsub reginttrad regnul1 regnul2 regx8bit reint \
+	regexnest \
 	reint2 rsgetline rsglstdin rsstart1 rsstart2 rsstart3 rstest6 \
 	sandbox1 shadow shadowbuiltin sortfor sortfor2 sortu sourcesplit \
 	split_after_fpat splitarg4 strftfld strftime strtonum strtonum1 \
@@ -3706,6 +3707,11 @@ regx8bit:
 reint:
 	@echo $@; $(CHCP) $(ORIGCP)
 	@-AWKPATH="$(srcdir)" $(AWK) -f $@.awk  < "$(srcdir)"/$@.in >_$@ 2>&1 || echo EXIT CODE: $$? >>_$@
+	@-$(srcdir)/checkmany.sh "$@" "$(srcdir)"
+
+regexnest:
+	@echo $@; $(CHCP) $(ORIGCP)
+	@-AWKPATH="$(srcdir)" $(AWK) -f $@.awk  >_$@ 2>&1 || echo EXIT CODE: $$? >>_$@
 	@-$(srcdir)/checkmany.sh "$@" "$(srcdir)"
 
 reint2:
