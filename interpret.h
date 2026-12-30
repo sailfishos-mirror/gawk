@@ -266,6 +266,16 @@ uninitialized_scalar:
 							array_vname(save_symbol));
 				break;
 
+			case Node_val:
+				// 12/26: can happen in weird case: Node_elem_new was parameter,
+				// it gets turned into a scalar, and used. Here's
+				// test case:
+				// function f(q) { a[q] = 42; x = 42 42; print q }
+				// BEGIN { f(a[""]) }
+
+				PUSH(Nnull_string);
+				break;
+
 			default:
 				cant_happen("unexpected parameter type %s", nodetype2str(m->type));
 			}

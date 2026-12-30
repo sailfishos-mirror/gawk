@@ -197,6 +197,7 @@ BASIC_TESTS = \
 	octsub ofmt ofmta ofmtbig ofmtfidl ofmts ofmtstrnum ofs1 onlynl opasnidx \
 	opasnslf \
 	paramasfunc1 paramasfunc2 paramdup paramres paramtyp paramuninitglobal \
+	paramtyp2 \
 	parse1 parsefld parseme pcntplus posix-inf posix2008sub posix_compare \
 	prdupval prec printf-corners printf0 printf1 printfchar prmarscl \
 	prmreuse prt1eval prtoeval \
@@ -2250,6 +2251,11 @@ paramtyp:
 	@-$(srcdir)/checkmany.sh "$@" "$(srcdir)"
 
 paramuninitglobal:
+	@echo $@; $(CHCP) $(ORIGCP)
+	@-AWKPATH="$(srcdir)" $(AWK) -f $@.awk  >_$@ 2>&1 || echo EXIT CODE: $$? >>_$@
+	@-$(srcdir)/checkmany.sh "$@" "$(srcdir)"
+
+paramtyp2:
 	@echo $@; $(CHCP) $(ORIGCP)
 	@-AWKPATH="$(srcdir)" $(AWK) -f $@.awk  >_$@ 2>&1 || echo EXIT CODE: $$? >>_$@
 	@-$(srcdir)/checkmany.sh "$@" "$(srcdir)"
