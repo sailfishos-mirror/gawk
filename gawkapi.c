@@ -75,13 +75,12 @@ api_get_argument(size_t count, awk_valtype_t wanted, awk_value_t *result)
 			goto scalar;
 	}
 
-	/* at this point, we have real type */
+	/* at this point, we have a real type */
 	if (arg->type == Node_var_array || arg->type == Node_array_ref) {
-		if (wanted == AWK_UNDEFINED)
-			return awk_true;
-		else if (wanted != AWK_ARRAY)
+		if (wanted == AWK_UNDEFINED || wanted == AWK_ARRAY)
+			goto array;
+		else
 			return awk_false;
-		goto array;
 	} else
 		goto scalar;
 
